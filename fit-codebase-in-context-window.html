@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fit Codebase in LLM Context Window — freefilestoprompt.app</title>
+    <meta name="description" content="Pack large codebases into LLM context windows. Priorities, auto-fit, drop noise, pin must-keeps. Free browser tool with no upload.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://freefilestoprompt.app/fit-codebase-in-context-window">
+    <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="manifest" href="/manifest.json">
+    <meta property="og:title" content="Fit Codebase in LLM Context Window — freefilestoprompt.app">
+    <meta property="og:description" content="Pack large codebases into LLM context windows. Priorities, auto-fit, drop noise, pin must-keeps. Free browser tool with no upload.">
+    <meta property="og:image" content="https://freefilestoprompt.app/og-image.svg">
+    <meta property="og:url" content="https://freefilestoprompt.app/fit-codebase-in-context-window">
+    <meta property="og:type" content="article">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Fit Codebase in LLM Context Window — freefilestoprompt.app">
+    <meta name="twitter:description" content="Pack large codebases into LLM context windows. Priorities, auto-fit, drop noise, pin must-keeps. Free browser tool with no upload.">
+    <meta name="twitter:image" content="https://freefilestoprompt.app/og-image.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Fit Codebase in LLM Context Window — freefilestoprompt.app",
+        "description": "Pack large codebases into LLM context windows. Priorities, auto-fit, drop noise, pin must-keeps. Free browser tool with no upload.",
+        "url": "https://freefilestoprompt.app/fit-codebase-in-context-window",
+        "publisher": { "@type": "Organization", "name": "freefilestoprompt.app", "url": "https://freefilestoprompt.app/" }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            { "@type": "Question", "name": "How do I know which files are highest signal?", "acceptedAnswer": { "@type": "Answer", "text": "Heuristic: small files near the top of the source tree (entry points, type contracts) usually have highest information density per token. Large files with mostly boilerplate or test data are lower density. Pin the small-and-central, drop the large-and-peripheral." } },
+            { "@type": "Question", "name": "My codebase is 5M tokens — what do I do?", "acceptedAnswer": { "@type": "Answer", "text": "Use Llama 4 Scout (10M context window) directly, or pack a focused subset for Claude / Gemini (1M each). For Llama 4 Scout, freeprompttester.app routes via Groq's hosted version." } },
+            { "@type": "Question", "name": "Should I include node_modules / vendor / similar?", "acceptedAnswer": { "@type": "Answer", "text": "No. These are dependencies you don't usually need to give the LLM — the LLM already knows the public APIs. If you specifically need to debug a third-party library issue, drop just the relevant package's source files in." } },
+            { "@type": "Question", "name": "What about generated code (Prisma, GraphQL codegen)?", "acceptedAnswer": { "@type": "Answer", "text": "Drop it. The LLM can usually reason about your queries from your schema files alone, and generated code is large and noisy." } },
+            { "@type": "Question", "name": "How do I handle proprietary code?", "acceptedAnswer": { "@type": "Answer", "text": "freefilestoprompt.app reads files locally only — they never leave your browser. Whatever you drop stays on your device. The packed prompt that you copy and paste into your LLM is the only thing that goes to the LLM provider; the tool itself sees nothing." } },
+            { "@type": "Question", "name": "Can I use this for embeddings / RAG instead of direct prompts?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The output is just a text block with delimiters — useful as the input to chunkers, embedding generators, RAG pipelines, etc. Pick the plain or markdown format if your downstream tool prefers simple separators." } }
+        ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://freefilestoprompt.app/" },
+            { "@type": "ListItem", "position": 2, "name": "Fit codebase in context window", "item": "https://freefilestoprompt.app/fit-codebase-in-context-window" }
+        ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Freesuite",
+        "alternateName": "freesuite.app",
+        "url": "https://freesuite.app/",
+        "description": "Free, browser-based tools for documents, PDFs, images, text, and developer workflows. Every tool runs client-side with no sign-up.",
+        "sameAs": ["https://freesuite.app/"]
+    }
+    </script>
+    <style>
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#faf9f6;--surface:#f4f2ee;--border:#e8e4dd;--text-primary:#1a1917;--text-secondary:#6b6760;--text-muted:#9e9b96;--accent:#C49A2A;--accent-hover:#A8831F;--accent-text:#fff;--shadow:0 1px 3px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04);--font-body:'Lora',serif;--font-ui:'DM Sans',sans-serif}
+        html.dark{--bg:#141412;--surface:#1e1c1a;--border:#2e2b27;--text-primary:#f0ede8;--text-secondary:#9e9b96;--text-muted:#6b6760;--accent:#D4A835;--accent-hover:#C49A2A;--shadow:0 1px 3px rgba(0,0,0,.3),0 2px 8px rgba(0,0,0,.2)}
+        html{font-size:15px;line-height:1.6}
+        body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary)}
+        .header{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:100}
+        .header-brand{font-family:var(--font-ui);font-size:15px;font-weight:600;color:var(--accent);text-decoration:none}
+        .theme-toggle{font-family:var(--font-ui);font-size:13px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:6px 12px;cursor:pointer;color:var(--text-secondary);transition:all .15s ease}
+        .theme-toggle:hover{background:var(--border)}
+        .breadcrumb{font-family:var(--font-ui);font-size:12px;color:var(--text-muted);padding:12px 24px;max-width:800px;margin:0 auto}
+        .breadcrumb a{color:var(--accent);text-decoration:none}
+        .breadcrumb a:hover{text-decoration:underline}
+        .landing-content{max-width:800px;margin:0 auto;padding:32px 24px 64px}
+        .landing-content h1{font-size:32px;font-weight:700;margin-bottom:24px;line-height:1.3}
+        .landing-content h2{font-size:22px;font-weight:600;margin-top:32px;margin-bottom:12px}
+        .landing-content p{color:var(--text-secondary);margin-bottom:16px;line-height:1.7}
+        .landing-content ul,.landing-content ol{margin:0 0 16px 24px;color:var(--text-secondary)}
+        .landing-content li{margin-bottom:8px;line-height:1.7}
+        .landing-content code{font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--surface);padding:1px 6px;border-radius:4px}
+        .comparison-table{width:100%;border-collapse:collapse;margin:24px 0;font-family:var(--font-ui);font-size:13px}
+        .comparison-table th{background:var(--surface);padding:12px 16px;text-align:left;font-weight:600;border-bottom:2px solid var(--border)}
+        .comparison-table td{padding:12px 16px;border-bottom:1px solid var(--border);color:var(--text-secondary)}
+        .comparison-table tr:hover td{background:var(--surface)}
+        .cta-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:32px;text-align:center;margin:32px 0}
+        .cta-box h3{font-family:var(--font-ui);font-size:18px;font-weight:600;margin-bottom:12px}
+        .cta-box p{color:var(--text-muted);margin-bottom:16px}
+        .cta-btn{font-family:var(--font-ui);font-size:15px;font-weight:600;background:var(--accent);color:var(--accent-text);border:none;border-radius:8px;padding:12px 24px;cursor:pointer;text-decoration:none;display:inline-block;transition:all .15s ease}
+        .cta-btn:hover{background:var(--accent-hover)}
+        details{border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:8px}
+        summary{font-family:var(--font-ui);font-weight:500;cursor:pointer;color:var(--text-primary)}
+        details p{margin-top:12px;margin-bottom:0;font-family:var(--font-ui);font-size:13px}
+        .related-tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:24px 0}
+        .related-tool-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;text-decoration:none;display:block;transition:all .15s ease}
+        .related-tool-card:hover{box-shadow:var(--shadow)}
+        .related-tool-card .tool-name{font-family:var(--font-ui);font-size:13px;font-weight:600;color:var(--accent)}
+        .related-tool-card .tool-desc{font-family:var(--font-ui);font-size:12px;color:var(--text-muted);margin-top:4px}
+        .landing-footer{text-align:center;padding:32px 24px;font-family:var(--font-ui);font-size:12px;color:var(--text-muted);border-top:1px solid var(--border)}
+        .suite-badge{position:fixed;bottom:16px;right:16px;font-family:var(--font-ui);font-size:11px;color:var(--text-muted);text-decoration:none}
+        @media (max-width:768px){.landing-content h1{font-size:24px}.landing-content{padding:24px 16px 48px}.comparison-table{font-size:12px}.suite-badge .badge-prefix{display:none}.related-tools{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="/" class="header-brand">freefilestoprompt.app</a>
+        <button class="theme-toggle">☀️</button>
+    </header>
+    <nav class="breadcrumb"><a href="/">Home</a> › Fit codebase in context window</nav>
+    <article class="landing-content">
+        <h1>How to Fit a Codebase in an LLM Context Window</h1>
+
+        <p>Even with 1M-token windows, real codebases overflow. A 50k-line TypeScript project averages ~700K tokens including comments and dependencies. <strong>freefilestoprompt.app</strong> handles overflow with a priority + auto-fit model: you tell the tool which files matter most (priorities + pins), the tool packs those first, lower priorities get dropped greedily when the budget runs out.</p>
+
+        <h2>Practical strategies for large codebases</h2>
+        <ul>
+            <li><strong>Drop the obvious noise first.</strong> <code>node_modules</code>, <code>dist</code>, <code>.next</code>, <code>build</code>, lockfiles, generated code, large fixture data. These are usually 60-80% of repo size with near-zero LLM signal. Use the Drop button on each.</li>
+            <li><strong>Pin the architecture-defining files.</strong> Top-level entry points, route definitions, schema files, type contracts, key abstractions. These are small but high-information.</li>
+            <li><strong>High-priority for the area you're asking about.</strong> If you're asking about auth, mark all auth-related files high. The packer keeps highs first.</li>
+            <li><strong>Low-priority for context-establishing fluff.</strong> README, configuration, examples — useful background but droppable when over budget.</li>
+            <li><strong>Use line numbers when prompts reference specific lines.</strong> Toggle the option; output gets <code>1  </code> prefixes per line. Lets the LLM cite line numbers back at you.</li>
+        </ul>
+
+        <h2>What "doesn't fit" actually means</h2>
+        <p>The budget bar turns red when included files exceed (context window - reserved output). The LLM will reject prompts that exceed its context window, but reserved output also matters: if your prompt fills the entire window, the model has no room to generate a response. Default reserved is 8000 tokens; raise it (16000-32000) if you expect long responses, lower it if you're asking yes/no questions.</p>
+
+        <h2>Token counts at a glance</h2>
+        <table class="comparison-table">
+            <thead><tr><th>Codebase</th><th>Approx. tokens</th><th>Models that fit it whole</th></tr></thead>
+            <tbody>
+                <tr><td>Small library / single feature (~5k LOC)</td><td>~70K</td><td>All models</td></tr>
+                <tr><td>Medium app (~20k LOC)</td><td>~280K</td><td>GPT-5, Claude Opus, Gemini 2.5 Pro, Llama 4 Scout</td></tr>
+                <tr><td>Large product / monorepo subset (~50k LOC)</td><td>~700K</td><td>Claude Opus, Sonnet, Gemini 2.5 Pro, Llama 4 Scout</td></tr>
+                <tr><td>Full monorepo (~200k LOC)</td><td>~2.8M</td><td>Llama 4 Scout (10M)</td></tr>
+                <tr><td>Linux kernel-scale</td><td>~50M+</td><td>None — must pack a subset</td></tr>
+            </tbody>
+        </table>
+        <p style="font-size:12px;color:var(--text-muted);">Rough estimates assuming ~14 LOC per 1k tokens. Actual ratio varies 10-30 LOC per 1k depending on language and density.</p>
+
+        <h2>When auto-fit is not enough</h2>
+        <p>For very large codebases, even aggressive priority + drop won't fit everything in the window. Two options:</p>
+        <ol>
+            <li><strong>Multi-prompt workflow:</strong> Pack different subsets for different questions. "Auth module + types + tests" for one prompt, "API routes + middleware + types" for another.</li>
+            <li><strong>Summarize-then-include:</strong> Run an LLM-pass to summarize each file or directory into a short description, pack the summaries (much smaller) along with the actual files relevant to your question. Two-pass workflow.</li>
+        </ol>
+        <div class="cta-box">
+            <h3>Try freefilestoprompt.app — Free, No Sign-Up</h3>
+            <p>Drop files, set a target model, get one packed prompt. Runs entirely in your browser.</p>
+            <a href="/" class="cta-btn">Open Files to Prompt →</a>
+        </div>
+        <h2>Frequently Asked Questions</h2>
+        <details><summary>How do I know which files are highest signal?</summary><p>Heuristic: small files near the top of the source tree (entry points, type contracts) usually have highest information density per token. Large files with mostly boilerplate or test data are lower density. Pin the small-and-central, drop the large-and-peripheral.</p></details>
+        <details><summary>My codebase is 5M tokens — what do I do?</summary><p>Use Llama 4 Scout (10M context window) directly, or pack a focused subset for Claude / Gemini (1M each). For Llama 4 Scout, freeprompttester.app routes via Groq's hosted version.</p></details>
+        <details><summary>Should I include node_modules / vendor / similar?</summary><p>No. These are dependencies you don't usually need to give the LLM — the LLM already knows the public APIs. If you specifically need to debug a third-party library issue, drop just the relevant package's source files in.</p></details>
+        <details><summary>What about generated code (Prisma, GraphQL codegen)?</summary><p>Drop it. The LLM can usually reason about your queries from your schema files alone, and generated code is large and noisy.</p></details>
+        <details><summary>How do I handle proprietary code?</summary><p>freefilestoprompt.app reads files locally only — they never leave your browser. Whatever you drop stays on your device. The packed prompt that you copy and paste into your LLM is the only thing that goes to the LLM provider; the tool itself sees nothing.</p></details>
+        <details><summary>Can I use this for embeddings / RAG instead of direct prompts?</summary><p>Yes. The output is just a text block with delimiters — useful as the input to chunkers, embedding generators, RAG pipelines, etc. Pick the plain or markdown format if your downstream tool prefers simple separators.</p></details>
+
+        <h2>More Free Tools from Freesuite</h2>
+        <div class="related-tools">
+            <a href="https://freetokencounter.app" class="related-tool-card"><div class="tool-name">freetokencounter.app</div><div class="tool-desc">Live token count for any text against 100+ models</div></a>
+            <a href="https://freeprompttester.app" class="related-tool-card"><div class="tool-name">freeprompttester.app</div><div class="tool-desc">Side-by-side prompt comparison + multi-turn chat</div></a>
+            <a href="https://freeaicostcalculator.app" class="related-tool-card"><div class="tool-name">freeaicostcalculator.app</div><div class="tool-desc">Workload-driven monthly cost estimator</div></a>
+            <a href="https://freejsonformatter.app" class="related-tool-card"><div class="tool-name">freejsonformatter.app</div><div class="tool-desc">JSON formatter & validator</div></a>
+            <a href="https://freecsv2json.app" class="related-tool-card"><div class="tool-name">freecsv2json.app</div><div class="tool-desc">Bidirectional CSV ↔ JSON</div></a>
+            <a href="https://freebase64.app" class="related-tool-card"><div class="tool-name">freebase64.app</div><div class="tool-desc">Base64 encode/decode</div></a>
+        </div>
+    </article>
+    <footer class="landing-footer">&copy; freefilestoprompt.app</footer>
+    <a href="https://freesuite.app" class="suite-badge" target="_blank" rel="noopener"><span class="badge-prefix">by </span>freesuite.app</a>
+    <script>
+    (()=>{const t=document.querySelector('.theme-toggle');const g=()=>localStorage.getItem('suite_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const a=v=>{document.documentElement.classList.toggle('dark',v==='dark');t.textContent=v==='dark'?'🌙':'☀️';localStorage.setItem('suite_theme',v)};a(g());t.addEventListener('click',()=>a(document.documentElement.classList.contains('dark')?'light':'dark'))})();
+    </script>
+</body>
+</html>

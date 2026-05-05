@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code to Claude Context — freefilestoprompt.app</title>
+    <meta name="description" content="Pack code files into Claude's 1M context window. Drag-drop, auto-fit, XML output (Anthropic-recommended). Free, browser-based.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://freefilestoprompt.app/code-to-claude-context">
+    <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="manifest" href="/manifest.json">
+    <meta property="og:title" content="Code to Claude Context — freefilestoprompt.app">
+    <meta property="og:description" content="Pack code files into Claude's 1M context window. Drag-drop, auto-fit, XML output (Anthropic-recommended). Free, browser-based.">
+    <meta property="og:image" content="https://freefilestoprompt.app/og-image.svg">
+    <meta property="og:url" content="https://freefilestoprompt.app/code-to-claude-context">
+    <meta property="og:type" content="article">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Code to Claude Context — freefilestoprompt.app">
+    <meta name="twitter:description" content="Pack code files into Claude's 1M context window. Drag-drop, auto-fit, XML output (Anthropic-recommended). Free, browser-based.">
+    <meta name="twitter:image" content="https://freefilestoprompt.app/og-image.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Code to Claude Context — freefilestoprompt.app",
+        "description": "Pack code files into Claude's 1M context window. Drag-drop, auto-fit, XML output (Anthropic-recommended). Free, browser-based.",
+        "url": "https://freefilestoprompt.app/code-to-claude-context",
+        "publisher": { "@type": "Organization", "name": "freefilestoprompt.app", "url": "https://freefilestoprompt.app/" }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            { "@type": "Question", "name": "Is XML output really better than Markdown for Claude?", "acceptedAnswer": { "@type": "Answer", "text": "For multi-file context, yes — Anthropic explicitly documents <file path=\"...\"> as the recommended format. Claude's training data and instruction tuning bias it to recognize this pattern. For single-file or chat content, Markdown is fine." } },
+            { "@type": "Question", "name": "Does Claude actually read 1M tokens?", "acceptedAnswer": { "@type": "Answer", "text": "Yes — both Opus 4.7 and Sonnet 4.6 reliably attend across 1M-token contexts in Anthropic's needle-in-haystack tests. Quality is consistent through the window. Performance does cost more (1M input tokens × $3 per M = $3 per Sonnet 4.6 call)." } },
+            { "@type": "Question", "name": "What about prompt caching with Claude?", "acceptedAnswer": { "@type": "Answer", "text": "Anthropic's prompt cache offers up to 90% discount on cached input tokens. For repeated repo-context prompts (e.g., asking multiple questions about the same repo), enable caching in your API call — the same packed prompt gets cached once and reused cheaply." } },
+            { "@type": "Question", "name": "Should I pack everything or be selective?", "acceptedAnswer": { "@type": "Answer", "text": "Be selective — at 1M tokens, $3 per Sonnet 4.6 call adds up fast. Mark high-signal files high priority (entry points, type contracts, files relevant to your question), drop low-signal files (lockfiles, generated code, large fixtures). Auto-fit handles the math." } },
+            { "@type": "Question", "name": "What's the largest repo I can effectively use with Claude Opus 4.7?", "acceptedAnswer": { "@type": "Answer", "text": "About 800k tokens of code (1M minus ~8k reserved output minus headroom). That maps roughly to 50-80k lines of typical TypeScript or Python. For larger codebases, use selective packing or move to Llama 4 Scout (10M ctx)." } },
+            { "@type": "Question", "name": "Can I use this with the Claude.ai chat interface?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Generate the packed prompt in freefilestoprompt.app, copy, paste into a Claude.ai conversation. Works the same as the API — the chat UI accepts long prompts including XML-tagged files." } }
+        ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://freefilestoprompt.app/" },
+            { "@type": "ListItem", "position": 2, "name": "Code to Claude context", "item": "https://freefilestoprompt.app/code-to-claude-context" }
+        ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Freesuite",
+        "alternateName": "freesuite.app",
+        "url": "https://freesuite.app/",
+        "description": "Free, browser-based tools for documents, PDFs, images, text, and developer workflows. Every tool runs client-side with no sign-up.",
+        "sameAs": ["https://freesuite.app/"]
+    }
+    </script>
+    <style>
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#faf9f6;--surface:#f4f2ee;--border:#e8e4dd;--text-primary:#1a1917;--text-secondary:#6b6760;--text-muted:#9e9b96;--accent:#C49A2A;--accent-hover:#A8831F;--accent-text:#fff;--shadow:0 1px 3px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04);--font-body:'Lora',serif;--font-ui:'DM Sans',sans-serif}
+        html.dark{--bg:#141412;--surface:#1e1c1a;--border:#2e2b27;--text-primary:#f0ede8;--text-secondary:#9e9b96;--text-muted:#6b6760;--accent:#D4A835;--accent-hover:#C49A2A;--shadow:0 1px 3px rgba(0,0,0,.3),0 2px 8px rgba(0,0,0,.2)}
+        html{font-size:15px;line-height:1.6}
+        body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary)}
+        .header{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:100}
+        .header-brand{font-family:var(--font-ui);font-size:15px;font-weight:600;color:var(--accent);text-decoration:none}
+        .theme-toggle{font-family:var(--font-ui);font-size:13px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:6px 12px;cursor:pointer;color:var(--text-secondary);transition:all .15s ease}
+        .theme-toggle:hover{background:var(--border)}
+        .breadcrumb{font-family:var(--font-ui);font-size:12px;color:var(--text-muted);padding:12px 24px;max-width:800px;margin:0 auto}
+        .breadcrumb a{color:var(--accent);text-decoration:none}
+        .breadcrumb a:hover{text-decoration:underline}
+        .landing-content{max-width:800px;margin:0 auto;padding:32px 24px 64px}
+        .landing-content h1{font-size:32px;font-weight:700;margin-bottom:24px;line-height:1.3}
+        .landing-content h2{font-size:22px;font-weight:600;margin-top:32px;margin-bottom:12px}
+        .landing-content p{color:var(--text-secondary);margin-bottom:16px;line-height:1.7}
+        .landing-content ul,.landing-content ol{margin:0 0 16px 24px;color:var(--text-secondary)}
+        .landing-content li{margin-bottom:8px;line-height:1.7}
+        .landing-content code{font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--surface);padding:1px 6px;border-radius:4px}
+        .comparison-table{width:100%;border-collapse:collapse;margin:24px 0;font-family:var(--font-ui);font-size:13px}
+        .comparison-table th{background:var(--surface);padding:12px 16px;text-align:left;font-weight:600;border-bottom:2px solid var(--border)}
+        .comparison-table td{padding:12px 16px;border-bottom:1px solid var(--border);color:var(--text-secondary)}
+        .comparison-table tr:hover td{background:var(--surface)}
+        .cta-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:32px;text-align:center;margin:32px 0}
+        .cta-box h3{font-family:var(--font-ui);font-size:18px;font-weight:600;margin-bottom:12px}
+        .cta-box p{color:var(--text-muted);margin-bottom:16px}
+        .cta-btn{font-family:var(--font-ui);font-size:15px;font-weight:600;background:var(--accent);color:var(--accent-text);border:none;border-radius:8px;padding:12px 24px;cursor:pointer;text-decoration:none;display:inline-block;transition:all .15s ease}
+        .cta-btn:hover{background:var(--accent-hover)}
+        details{border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:8px}
+        summary{font-family:var(--font-ui);font-weight:500;cursor:pointer;color:var(--text-primary)}
+        details p{margin-top:12px;margin-bottom:0;font-family:var(--font-ui);font-size:13px}
+        .related-tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:24px 0}
+        .related-tool-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;text-decoration:none;display:block;transition:all .15s ease}
+        .related-tool-card:hover{box-shadow:var(--shadow)}
+        .related-tool-card .tool-name{font-family:var(--font-ui);font-size:13px;font-weight:600;color:var(--accent)}
+        .related-tool-card .tool-desc{font-family:var(--font-ui);font-size:12px;color:var(--text-muted);margin-top:4px}
+        .landing-footer{text-align:center;padding:32px 24px;font-family:var(--font-ui);font-size:12px;color:var(--text-muted);border-top:1px solid var(--border)}
+        .suite-badge{position:fixed;bottom:16px;right:16px;font-family:var(--font-ui);font-size:11px;color:var(--text-muted);text-decoration:none}
+        @media (max-width:768px){.landing-content h1{font-size:24px}.landing-content{padding:24px 16px 48px}.comparison-table{font-size:12px}.suite-badge .badge-prefix{display:none}.related-tools{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="/" class="header-brand">freefilestoprompt.app</a>
+        <button class="theme-toggle">☀️</button>
+    </header>
+    <nav class="breadcrumb"><a href="/">Home</a> › Code to Claude context</nav>
+    <article class="landing-content">
+        <h1>Code to Claude Context — Use Claude's 1M Window for Whole-Repo Tasks</h1>
+
+        <p>Claude Opus 4.7 and Sonnet 4.6 both handle 1 million tokens of context — enough for a medium-sized codebase plus your prompt. <strong>freefilestoprompt.app</strong> is built for exactly this workflow: drag your repo, set the target model to Claude, watch the budget bar fill, auto-fit, copy, paste into Claude.</p>
+
+        <h2>Why Claude is good at whole-repo tasks</h2>
+        <p>Three reasons Claude handles repo-scale prompts well: (1) the 1M window means you don't have to chunk and lose cross-file references; (2) Claude's training emphasized code review and structured analysis, so it produces useful output on multi-file inputs; (3) Anthropic explicitly documents the <code>&lt;file path="..."&gt;</code> format for multi-file context — which is freefilestoprompt.app's default output format.</p>
+
+        <h2>Suggested target models per repo size</h2>
+        <table class="comparison-table">
+            <thead><tr><th>Repo size (tokens)</th><th>Recommended model</th><th>Why</th></tr></thead>
+            <tbody>
+                <tr><td>≤ 200K</td><td>Claude Haiku 4.5</td><td>Cheapest tier, full repo fits, fast</td></tr>
+                <tr><td>200K - 1M</td><td>Claude Sonnet 4.6 or Opus 4.7</td><td>1M ctx, best price/quality for review tasks</td></tr>
+                <tr><td>1M - 10M</td><td>Llama 4 Scout (Groq) or Gemini 2.5 Pro</td><td>Bigger context windows for monorepos</td></tr>
+                <tr><td>&gt; 10M</td><td>Pack a subset</td><td>No model fits cleanly — use auto-fit with high-priority pins</td></tr>
+            </tbody>
+        </table>
+
+        <h2>The Anthropic-recommended XML format</h2>
+        <p>freefilestoprompt.app's default output wraps each file in <code>&lt;file path="..."&gt;CONTENT&lt;/file&gt;</code> tags. This is what Anthropic's docs explicitly recommend for multi-document prompts. Claude is trained to recognize this structure and reference files by path in its responses. Optional: include a <code>&lt;directory_tree&gt;</code> block at the top so Claude understands the file hierarchy at a glance.</p>
+
+        <h2>Common Claude + repo prompts that benefit</h2>
+        <ul>
+            <li><strong>Code review:</strong> "Review this codebase for bugs, security issues, and refactoring opportunities. Use file paths in your response."</li>
+            <li><strong>Architecture explanation:</strong> "Explain the overall architecture of this codebase. Walk through the request flow."</li>
+            <li><strong>Migration planning:</strong> "Plan a migration from express to fastify. List specific files that need changes."</li>
+            <li><strong>Test coverage:</strong> "Identify untested code paths. Suggest test cases."</li>
+            <li><strong>Onboarding doc:</strong> "Generate an onboarding doc for a new developer joining this team."</li>
+        </ul>
+        <div class="cta-box">
+            <h3>Try freefilestoprompt.app — Free, No Sign-Up</h3>
+            <p>Drop files, set a target model, get one packed prompt. Runs entirely in your browser.</p>
+            <a href="/" class="cta-btn">Open Files to Prompt →</a>
+        </div>
+        <h2>Frequently Asked Questions</h2>
+        <details><summary>Is XML output really better than Markdown for Claude?</summary><p>For multi-file context, yes — Anthropic explicitly documents <file path="..."> as the recommended format. Claude's training data and instruction tuning bias it to recognize this pattern. For single-file or chat content, Markdown is fine.</p></details>
+        <details><summary>Does Claude actually read 1M tokens?</summary><p>Yes — both Opus 4.7 and Sonnet 4.6 reliably attend across 1M-token contexts in Anthropic's needle-in-haystack tests. Quality is consistent through the window. Performance does cost more (1M input tokens × $3 per M = $3 per Sonnet 4.6 call).</p></details>
+        <details><summary>What about prompt caching with Claude?</summary><p>Anthropic's prompt cache offers up to 90% discount on cached input tokens. For repeated repo-context prompts (e.g., asking multiple questions about the same repo), enable caching in your API call — the same packed prompt gets cached once and reused cheaply.</p></details>
+        <details><summary>Should I pack everything or be selective?</summary><p>Be selective — at 1M tokens, $3 per Sonnet 4.6 call adds up fast. Mark high-signal files high priority (entry points, type contracts, files relevant to your question), drop low-signal files (lockfiles, generated code, large fixtures). Auto-fit handles the math.</p></details>
+        <details><summary>What's the largest repo I can effectively use with Claude Opus 4.7?</summary><p>About 800k tokens of code (1M minus ~8k reserved output minus headroom). That maps roughly to 50-80k lines of typical TypeScript or Python. For larger codebases, use selective packing or move to Llama 4 Scout (10M ctx).</p></details>
+        <details><summary>Can I use this with the Claude.ai chat interface?</summary><p>Yes. Generate the packed prompt in freefilestoprompt.app, copy, paste into a Claude.ai conversation. Works the same as the API — the chat UI accepts long prompts including XML-tagged files.</p></details>
+
+        <h2>More Free Tools from Freesuite</h2>
+        <div class="related-tools">
+            <a href="https://freetokencounter.app" class="related-tool-card"><div class="tool-name">freetokencounter.app</div><div class="tool-desc">Live token count for any text against 100+ models</div></a>
+            <a href="https://freeprompttester.app" class="related-tool-card"><div class="tool-name">freeprompttester.app</div><div class="tool-desc">Side-by-side prompt comparison + multi-turn chat</div></a>
+            <a href="https://freeaicostcalculator.app" class="related-tool-card"><div class="tool-name">freeaicostcalculator.app</div><div class="tool-desc">Workload-driven monthly cost estimator</div></a>
+            <a href="https://freejsonformatter.app" class="related-tool-card"><div class="tool-name">freejsonformatter.app</div><div class="tool-desc">JSON formatter & validator</div></a>
+            <a href="https://freecsv2json.app" class="related-tool-card"><div class="tool-name">freecsv2json.app</div><div class="tool-desc">Bidirectional CSV ↔ JSON</div></a>
+            <a href="https://freebase64.app" class="related-tool-card"><div class="tool-name">freebase64.app</div><div class="tool-desc">Base64 encode/decode</div></a>
+        </div>
+    </article>
+    <footer class="landing-footer">&copy; freefilestoprompt.app</footer>
+    <a href="https://freesuite.app" class="suite-badge" target="_blank" rel="noopener"><span class="badge-prefix">by </span>freesuite.app</a>
+    <script>
+    (()=>{const t=document.querySelector('.theme-toggle');const g=()=>localStorage.getItem('suite_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const a=v=>{document.documentElement.classList.toggle('dark',v==='dark');t.textContent=v==='dark'?'🌙':'☀️';localStorage.setItem('suite_theme',v)};a(g());t.addEventListener('click',()=>a(document.documentElement.classList.contains('dark')?'light':'dark'))})();
+    </script>
+</body>
+</html>

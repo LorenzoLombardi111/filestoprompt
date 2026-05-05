@@ -1,0 +1,119 @@
+# freefilestoprompt.app — Full text
+
+> Free, browser-based files-to-prompt packer. Drop multiple files, set a target model's context window as the budget, get a single packed prompt with file delimiters that fits the budget.
+
+---
+
+## Home
+
+### Files to Prompt — Pack Multiple Files into One LLM Prompt That Fits the Context Window
+
+freefilestoprompt.app is a free, browser-based packer that takes multiple files and turns them into a single LLM prompt that fits your target model's context window. You drag files in (or paste text), the tool counts tokens per file, you pick a target model from a dropdown of 14 popular options (Claude Opus 4.7 with 1M tokens, GPT-5 with 400K, Llama 4 Scout with 10M, plus a custom option), and the auto-fit feature drops lowest-priority files greedily until everything fits the budget. Output is a single concatenated prompt with file delimiters in your choice of format — XML-ish, Markdown, or plain — plus an optional directory tree at the top so the model knows the file layout.
+
+The whole thing runs client-side. Files are read with the browser's native FileReader API; their contents never leave your device.
+
+### How does freefilestoprompt.app work?
+
+Drop files into the drop zone or paste text into the area below it. Each file becomes a row showing its name, size, token count, and priority dropdown (high / medium / low). Pin files that must stay regardless of budget. Click Drop on files you want to exclude. Pick a target model — the budget bar fills as you add files. When you click Auto-fit, freefilestoprompt.app first removes dropped files, then keeps pinned files, then greedily includes the rest in priority order until adding the next file would exceed your budget.
+
+### Why pack files into a single prompt?
+
+Most LLM tasks involving multiple files (code review, documentation Q&A, repo analysis, multi-doc summarization) work best when you give the model all the context at once rather than splitting across multiple turns. Modern context windows are huge (Claude Opus 4.7 and Gemini 2.5 Pro both handle 1M tokens, Llama 4 Scout up to 10M) so packing many files is now practical. The challenge is fitting them under the cap.
+
+### Output formats
+
+XML wraps each file in `<file path="...">CONTENT</file>` tags — what Anthropic recommends for Claude. Markdown uses `### File: path` headers with fenced code blocks. Plain uses `=== FILE: path ===` separators with no formatting.
+
+### Token counting accuracy
+
+ASCII text averages 4 characters per token, CJK averages 1.5, other Unicode 2.5. Multiplied by 1.05 for a conservative overestimate so packed prompts reliably fit. For exact per-model counts, use freetokencounter.app on the result.
+
+### Why use freefilestoprompt.app
+
+- 100% client-side — files read in browser, nothing uploaded, safe for proprietary code
+- 14 target models in the dropdown with their context windows
+- Priorities + pin/drop + auto-fit
+- Three output formats (XML, Markdown, plain)
+- Optional directory tree + line numbers
+- Markdown / CSV exports
+
+---
+
+## /vs-gitingest
+
+### Files to Prompt — Free Alternative to Gitingest
+
+gitingest.com is excellent for fetching public GitHub repos and converting them into a single LLM-ready prompt. It is a paid web tool with sign-up. freefilestoprompt.app is a free, browser-only alternative that operates on local files via drag-drop — no sign-up, no upload, works on any files including private code that should not touch a third-party server.
+
+| Feature | freefilestoprompt.app | gitingest |
+|---|---|---|
+| Price | Free | Paid (with free tier) |
+| Sign-up | None | Required |
+| Source | Local files (drag-drop) | Public GitHub URL |
+| Private code | Yes (never leaves browser) | No (uploaded for processing) |
+| Output formats | XML / Markdown / Plain | Single concatenated text |
+| Auto-fit to context window | Yes (with priorities) | Manual file selection |
+| Live token count per file | Yes | No |
+| Directory tree included | Yes (toggle) | Yes |
+| Browser-only | Yes (PWA) | Web-app, server-backed |
+
+The trade-off: freefilestoprompt.app does not yet support fetching directly from a GitHub URL. Live repo ingestion is on the roadmap as a Pro feature.
+
+---
+
+## /repo-to-prompt
+
+### Repo to Prompt — Convert a Codebase Into One LLM Prompt
+
+When LLMs got 1M-token context windows, "paste my whole repo into Claude" became a real workflow. The challenge is that even small repos are 100k+ tokens with files of wildly different importance. freefilestoprompt.app solves this in three clicks:
+
+1. Drag your repo folder into the drop zone (folder support uses webkitdirectory)
+2. Mark high-priority files (high), low-priority files (low), drop tests / lockfiles / build artifacts
+3. Click Auto-fit — the packer fills your model's budget greedily, keeping pinned files and the highest-priority code
+
+Output: one prompt block with all files wrapped in `<file path="...">` tags, a directory tree at the top, ready to paste into Claude / GPT / Gemini. Token count and budget bar update live as you adjust priorities.
+
+---
+
+## /code-to-claude-context
+
+### Code to Claude Context — Use Claude's 1M Window for Whole-Repo Tasks
+
+Claude Opus 4.7 and Sonnet 4.6 both handle 1 million tokens of context — enough for a medium-sized codebase plus your prompt. freefilestoprompt.app is built for exactly this workflow: drag your repo, set the target model to Claude Opus 4.7, watch the budget bar fill, auto-fit, copy, paste into Claude.
+
+The default output format is XML (`<file path="...">CONTENT</file>`) which is exactly what Anthropic's docs recommend for multi-file Claude prompts. The directory tree is included at the top by default so Claude understands the file structure. Line numbers are an optional toggle (useful for code review prompts where Claude needs to reference specific lines).
+
+---
+
+## /how-to-paste-files-to-llm
+
+### How to Paste Multiple Files Into an LLM
+
+The naive approach — opening each file, copying contents, pasting one by one — breaks down past 3-4 files. freefilestoprompt.app gives you the right workflow:
+
+1. **Drag files or a folder into the drop zone.** Browser reads them with FileReader; no upload.
+2. **Set your target model.** Pick the LLM you'll paste into (Claude Opus 4.7, GPT-5, Gemini 2.5 Pro, etc.). The budget bar shows your context window minus reserved output (default 8000 tokens for the model's response).
+3. **Mark priorities.** Pin must-keep files. Drop irrelevant ones (tests, build artifacts, `package-lock.json`). Set the rest to high / medium / low priority.
+4. **Click Auto-fit.** The packer fills the budget greedily by priority.
+5. **Pick your output format.** XML for Claude, Markdown for general use, plain for simple boundaries.
+6. **Copy → paste into your LLM.** Done.
+
+The whole thing takes 30 seconds for a 50-file codebase.
+
+---
+
+## /fit-codebase-in-context-window
+
+### How to Fit a Codebase in an LLM Context Window
+
+Even with 1M-token windows, real codebases overflow. A 50k-line TypeScript project averages ~700k tokens including comments and dependencies. freefilestoprompt.app handles overflow with a priority + auto-fit model: you tell the tool which files matter most (priorities + pins), the tool packs those first, lower priorities get dropped greedily when the budget runs out.
+
+Practical strategies:
+
+- **Drop the obvious noise first.** `node_modules`, `dist`, `.next`, `package-lock.json`, lockfiles, generated code, large fixture data. Use the Drop button on each.
+- **Pin the architecture-defining files.** Top-level entry points, route definitions, schema files, type contracts. These are small but high-information.
+- **High-priority for the area you're asking about.** If you're asking the LLM to debug auth, mark all auth-related files high. The packer keeps highs first.
+- **Low-priority for context-establishing fluff.** README, configuration, examples — useful background but droppable when over budget.
+- **Use line numbers when prompts reference specific lines.** Toggle on the option; output gets `1  ` prefixes per line.
+
+---

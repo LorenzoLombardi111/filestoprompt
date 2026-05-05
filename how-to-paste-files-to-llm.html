@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to Paste Multiple Files Into an LLM — freefilestoprompt.app</title>
+    <meta name="description" content="Practical guide to packing multiple files into one LLM prompt. Free browser tool with priorities, auto-fit, XML output. Works for any LLM.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://freefilestoprompt.app/how-to-paste-files-to-llm">
+    <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="manifest" href="/manifest.json">
+    <meta property="og:title" content="How to Paste Multiple Files Into an LLM — freefilestoprompt.app">
+    <meta property="og:description" content="Practical guide to packing multiple files into one LLM prompt. Free browser tool with priorities, auto-fit, XML output. Works for any LLM.">
+    <meta property="og:image" content="https://freefilestoprompt.app/og-image.svg">
+    <meta property="og:url" content="https://freefilestoprompt.app/how-to-paste-files-to-llm">
+    <meta property="og:type" content="article">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="How to Paste Multiple Files Into an LLM — freefilestoprompt.app">
+    <meta name="twitter:description" content="Practical guide to packing multiple files into one LLM prompt. Free browser tool with priorities, auto-fit, XML output. Works for any LLM.">
+    <meta name="twitter:image" content="https://freefilestoprompt.app/og-image.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "How to Paste Multiple Files Into an LLM — freefilestoprompt.app",
+        "description": "Practical guide to packing multiple files into one LLM prompt. Free browser tool with priorities, auto-fit, XML output. Works for any LLM.",
+        "url": "https://freefilestoprompt.app/how-to-paste-files-to-llm",
+        "publisher": { "@type": "Organization", "name": "freefilestoprompt.app", "url": "https://freefilestoprompt.app/" }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            { "@type": "Question", "name": "Can I paste files directly without dragging?", "acceptedAnswer": { "@type": "Answer", "text": "Yes — there is a paste textarea below the drop zone. Anything you paste becomes a virtual file with a timestamped name." } },
+            { "@type": "Question", "name": "How accurate is the token count?", "acceptedAnswer": { "@type": "Answer", "text": "Within ~5% for typical text and code. The estimator slightly overestimates so packed prompts reliably fit. For exact per-model counts, use freetokencounter.app on the output." } },
+            { "@type": "Question", "name": "Does it work for non-code files?", "acceptedAnswer": { "@type": "Answer", "text": "Yes — any text-based file. PDFs, Word docs, and other binaries are auto-skipped. Convert PDFs to text first (freepdftotext.app or similar) and drag the .txt in." } },
+            { "@type": "Question", "name": "Can I save my file list for next time?", "acceptedAnswer": { "@type": "Answer", "text": "Per-path priorities are saved in localStorage so when you re-add the same files they remember their priority. The file contents themselves are not saved (privacy + storage). Saved named bundles are on the Pro roadmap." } },
+            { "@type": "Question", "name": "What about non-LLM use cases?", "acceptedAnswer": { "@type": "Answer", "text": "freefilestoprompt.app outputs a single concatenated text block with delimiters. That's useful for any tool that takes large text input — RAG pipelines, embedding generators, document analysis tools, etc." } },
+            { "@type": "Question", "name": "How do I include git diff or git log?", "acceptedAnswer": { "@type": "Answer", "text": "Generate them locally (`git diff > diff.txt`, `git log --oneline > log.txt`), drag the resulting files into the drop zone. They get token-counted and packed like any other file." } }
+        ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://freefilestoprompt.app/" },
+            { "@type": "ListItem", "position": 2, "name": "How to paste files to LLM", "item": "https://freefilestoprompt.app/how-to-paste-files-to-llm" }
+        ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Freesuite",
+        "alternateName": "freesuite.app",
+        "url": "https://freesuite.app/",
+        "description": "Free, browser-based tools for documents, PDFs, images, text, and developer workflows. Every tool runs client-side with no sign-up.",
+        "sameAs": ["https://freesuite.app/"]
+    }
+    </script>
+    <style>
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#faf9f6;--surface:#f4f2ee;--border:#e8e4dd;--text-primary:#1a1917;--text-secondary:#6b6760;--text-muted:#9e9b96;--accent:#C49A2A;--accent-hover:#A8831F;--accent-text:#fff;--shadow:0 1px 3px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04);--font-body:'Lora',serif;--font-ui:'DM Sans',sans-serif}
+        html.dark{--bg:#141412;--surface:#1e1c1a;--border:#2e2b27;--text-primary:#f0ede8;--text-secondary:#9e9b96;--text-muted:#6b6760;--accent:#D4A835;--accent-hover:#C49A2A;--shadow:0 1px 3px rgba(0,0,0,.3),0 2px 8px rgba(0,0,0,.2)}
+        html{font-size:15px;line-height:1.6}
+        body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary)}
+        .header{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:100}
+        .header-brand{font-family:var(--font-ui);font-size:15px;font-weight:600;color:var(--accent);text-decoration:none}
+        .theme-toggle{font-family:var(--font-ui);font-size:13px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:6px 12px;cursor:pointer;color:var(--text-secondary);transition:all .15s ease}
+        .theme-toggle:hover{background:var(--border)}
+        .breadcrumb{font-family:var(--font-ui);font-size:12px;color:var(--text-muted);padding:12px 24px;max-width:800px;margin:0 auto}
+        .breadcrumb a{color:var(--accent);text-decoration:none}
+        .breadcrumb a:hover{text-decoration:underline}
+        .landing-content{max-width:800px;margin:0 auto;padding:32px 24px 64px}
+        .landing-content h1{font-size:32px;font-weight:700;margin-bottom:24px;line-height:1.3}
+        .landing-content h2{font-size:22px;font-weight:600;margin-top:32px;margin-bottom:12px}
+        .landing-content p{color:var(--text-secondary);margin-bottom:16px;line-height:1.7}
+        .landing-content ul,.landing-content ol{margin:0 0 16px 24px;color:var(--text-secondary)}
+        .landing-content li{margin-bottom:8px;line-height:1.7}
+        .landing-content code{font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--surface);padding:1px 6px;border-radius:4px}
+        .comparison-table{width:100%;border-collapse:collapse;margin:24px 0;font-family:var(--font-ui);font-size:13px}
+        .comparison-table th{background:var(--surface);padding:12px 16px;text-align:left;font-weight:600;border-bottom:2px solid var(--border)}
+        .comparison-table td{padding:12px 16px;border-bottom:1px solid var(--border);color:var(--text-secondary)}
+        .comparison-table tr:hover td{background:var(--surface)}
+        .cta-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:32px;text-align:center;margin:32px 0}
+        .cta-box h3{font-family:var(--font-ui);font-size:18px;font-weight:600;margin-bottom:12px}
+        .cta-box p{color:var(--text-muted);margin-bottom:16px}
+        .cta-btn{font-family:var(--font-ui);font-size:15px;font-weight:600;background:var(--accent);color:var(--accent-text);border:none;border-radius:8px;padding:12px 24px;cursor:pointer;text-decoration:none;display:inline-block;transition:all .15s ease}
+        .cta-btn:hover{background:var(--accent-hover)}
+        details{border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:8px}
+        summary{font-family:var(--font-ui);font-weight:500;cursor:pointer;color:var(--text-primary)}
+        details p{margin-top:12px;margin-bottom:0;font-family:var(--font-ui);font-size:13px}
+        .related-tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:24px 0}
+        .related-tool-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;text-decoration:none;display:block;transition:all .15s ease}
+        .related-tool-card:hover{box-shadow:var(--shadow)}
+        .related-tool-card .tool-name{font-family:var(--font-ui);font-size:13px;font-weight:600;color:var(--accent)}
+        .related-tool-card .tool-desc{font-family:var(--font-ui);font-size:12px;color:var(--text-muted);margin-top:4px}
+        .landing-footer{text-align:center;padding:32px 24px;font-family:var(--font-ui);font-size:12px;color:var(--text-muted);border-top:1px solid var(--border)}
+        .suite-badge{position:fixed;bottom:16px;right:16px;font-family:var(--font-ui);font-size:11px;color:var(--text-muted);text-decoration:none}
+        @media (max-width:768px){.landing-content h1{font-size:24px}.landing-content{padding:24px 16px 48px}.comparison-table{font-size:12px}.suite-badge .badge-prefix{display:none}.related-tools{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="/" class="header-brand">freefilestoprompt.app</a>
+        <button class="theme-toggle">☀️</button>
+    </header>
+    <nav class="breadcrumb"><a href="/">Home</a> › How to paste files to LLM</nav>
+    <article class="landing-content">
+        <h1>How to Paste Multiple Files Into an LLM</h1>
+
+        <p>The naive approach — opening each file, copying contents, pasting into your LLM one-by-one — breaks down past 3-4 files. Modern context windows (1M tokens for Claude and Gemini, 400K for GPT-5, 10M for Llama 4 Scout) make multi-file prompts practical, but you need a tool that handles the packing math. <strong>freefilestoprompt.app</strong> is that tool.</p>
+
+        <h2>The 30-second workflow</h2>
+        <ol>
+            <li><strong>Drag files (or a folder) into the drop zone.</strong> Browser reads them with FileReader; no upload. Each becomes a row showing path + size + token count.</li>
+            <li><strong>Set your target model.</strong> Pick the LLM you'll paste into. The budget bar shows your context window minus reserved output (default 8000 tokens for the model's response).</li>
+            <li><strong>Mark priorities.</strong> Pin must-keep files (📌). Drop irrelevant ones (∅) — tests, build artifacts, lockfiles. Set the rest to high / medium / low priority.</li>
+            <li><strong>Click Auto-fit.</strong> The packer fills the budget greedily by priority. Excluded files stay dimmed in the list.</li>
+            <li><strong>Pick output format.</strong> XML for Claude, Markdown for general use, plain for simple boundaries.</li>
+            <li><strong>Copy → paste into your LLM.</strong> Done.</li>
+        </ol>
+
+        <h2>What to drop, what to skip</h2>
+        <table class="comparison-table">
+            <thead><tr><th>Always include (pin or high priority)</th><th>Always exclude (drop)</th></tr></thead>
+            <tbody>
+                <tr><td>Top-level entry points (<code>index.ts</code>, <code>main.py</code>, <code>App.tsx</code>)</td><td><code>node_modules/*</code>, <code>dist/*</code>, <code>.next/*</code>, <code>build/*</code></td></tr>
+                <tr><td>Type definitions, schemas, contracts</td><td>Lockfiles (<code>package-lock.json</code>, <code>yarn.lock</code>, <code>Cargo.lock</code>)</td></tr>
+                <tr><td>Route definitions, API surface</td><td>Generated code (Prisma client, GraphQL codegen output)</td></tr>
+                <tr><td>Files directly relevant to your prompt</td><td>Snapshots, fixtures, large test data</td></tr>
+                <tr><td>README and architecture docs (if asking about overview)</td><td>Logs, build artifacts, dotfiles you don't care about</td></tr>
+            </tbody>
+        </table>
+
+        <h2>Choosing the right output format</h2>
+        <p><strong>XML</strong> wraps each file in <code>&lt;file path="..."&gt;CONTENT&lt;/file&gt;</code> tags. Anthropic recommends this for Claude. GPT and Gemini handle it cleanly too. <strong>Use XML by default.</strong></p>
+        <p><strong>Markdown</strong> uses <code>### File: path</code> headers with fenced code blocks. Useful when you want the LLM to render the output back as Markdown (e.g., for a documentation prompt) or when pasting into a Markdown-rendered chat UI.</p>
+        <p><strong>Plain</strong> uses <code>=== FILE: path ===</code> separators with no formatting. Smallest output size, but the LLM may have a slightly harder time parsing multi-file structure.</p>
+
+        <h2>Common mistakes</h2>
+        <ul>
+            <li><strong>Forgetting reserved output.</strong> If your budget = full context window, the model has no room to respond. Default reserved output is 8000 tokens; raise it for prompts expecting long responses.</li>
+            <li><strong>Including generated code.</strong> Prisma clients, GraphQL codegen output, and minified bundles waste tokens without adding signal. Drop them.</li>
+            <li><strong>Pasting raw without delimiters.</strong> Concatenating files without <code>&lt;file path="..."&gt;</code> tags makes it hard for the LLM to reference specific files in its response. Use XML format for any prompt where you want file-level answers.</li>
+            <li><strong>Not pinning architecture files.</strong> Auto-fit drops by priority. If you only set priorities and don't pin, an unlucky run might drop the entry point file. Pin the must-keeps.</li>
+        </ul>
+        <div class="cta-box">
+            <h3>Try freefilestoprompt.app — Free, No Sign-Up</h3>
+            <p>Drop files, set a target model, get one packed prompt. Runs entirely in your browser.</p>
+            <a href="/" class="cta-btn">Open Files to Prompt →</a>
+        </div>
+        <h2>Frequently Asked Questions</h2>
+        <details><summary>Can I paste files directly without dragging?</summary><p>Yes — there is a paste textarea below the drop zone. Anything you paste becomes a virtual file with a timestamped name.</p></details>
+        <details><summary>How accurate is the token count?</summary><p>Within ~5% for typical text and code. The estimator slightly overestimates so packed prompts reliably fit. For exact per-model counts, use freetokencounter.app on the output.</p></details>
+        <details><summary>Does it work for non-code files?</summary><p>Yes — any text-based file. PDFs, Word docs, and other binaries are auto-skipped. Convert PDFs to text first (freepdftotext.app or similar) and drag the .txt in.</p></details>
+        <details><summary>Can I save my file list for next time?</summary><p>Per-path priorities are saved in localStorage so when you re-add the same files they remember their priority. The file contents themselves are not saved (privacy + storage). Saved named bundles are on the Pro roadmap.</p></details>
+        <details><summary>What about non-LLM use cases?</summary><p>freefilestoprompt.app outputs a single concatenated text block with delimiters. That's useful for any tool that takes large text input — RAG pipelines, embedding generators, document analysis tools, etc.</p></details>
+        <details><summary>How do I include git diff or git log?</summary><p>Generate them locally (`git diff > diff.txt`, `git log --oneline > log.txt`), drag the resulting files into the drop zone. They get token-counted and packed like any other file.</p></details>
+
+        <h2>More Free Tools from Freesuite</h2>
+        <div class="related-tools">
+            <a href="https://freetokencounter.app" class="related-tool-card"><div class="tool-name">freetokencounter.app</div><div class="tool-desc">Live token count for any text against 100+ models</div></a>
+            <a href="https://freeprompttester.app" class="related-tool-card"><div class="tool-name">freeprompttester.app</div><div class="tool-desc">Side-by-side prompt comparison + multi-turn chat</div></a>
+            <a href="https://freeaicostcalculator.app" class="related-tool-card"><div class="tool-name">freeaicostcalculator.app</div><div class="tool-desc">Workload-driven monthly cost estimator</div></a>
+            <a href="https://freejsonformatter.app" class="related-tool-card"><div class="tool-name">freejsonformatter.app</div><div class="tool-desc">JSON formatter & validator</div></a>
+            <a href="https://freecsv2json.app" class="related-tool-card"><div class="tool-name">freecsv2json.app</div><div class="tool-desc">Bidirectional CSV ↔ JSON</div></a>
+            <a href="https://freebase64.app" class="related-tool-card"><div class="tool-name">freebase64.app</div><div class="tool-desc">Base64 encode/decode</div></a>
+        </div>
+    </article>
+    <footer class="landing-footer">&copy; freefilestoprompt.app</footer>
+    <a href="https://freesuite.app" class="suite-badge" target="_blank" rel="noopener"><span class="badge-prefix">by </span>freesuite.app</a>
+    <script>
+    (()=>{const t=document.querySelector('.theme-toggle');const g=()=>localStorage.getItem('suite_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const a=v=>{document.documentElement.classList.toggle('dark',v==='dark');t.textContent=v==='dark'?'🌙':'☀️';localStorage.setItem('suite_theme',v)};a(g());t.addEventListener('click',()=>a(document.documentElement.classList.contains('dark')?'light':'dark'))})();
+    </script>
+</body>
+</html>

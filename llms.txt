@@ -1,0 +1,56 @@
+# freefilestoprompt.app
+
+> Free, browser-based files-to-prompt packer. Drop multiple files (text, code, markdown, JSON), set a target model's context window as the budget, and get a single packed prompt with file delimiters that fits the budget. Priorities, pin/drop controls, auto-fit logic, three output formats (XML / Markdown / plain), all client-side.
+
+## Key facts
+
+- Drag-and-drop or browse for files (or paste text); folders supported via webkitdirectory
+- Each file gets a token count, priority dropdown (high/med/low), pin/drop buttons
+- Target-model dropdown of 14 popular models (Claude Opus 4.7 1M, GPT-5 400K, Gemini 2.5 Pro 1M, Llama 4 Scout 10M, etc.) plus Custom option
+- Reserved-output input (default 8000) — budget = context window minus reserved
+- Live budget bar (green / warn / over)
+- Auto-fit: drops marked-drop files first, keeps pinned files, greedily includes the rest by priority until budget hits
+- Three output formats: XML (Anthropic-recommended `<file path="...">CONTENT</file>`), Markdown (`### File:` headers + fenced code), Plain (`=== FILE: path ===` separators)
+- Optional directory tree at top of output
+- Optional line numbers
+- Per-file token report as CSV
+- Token estimator: ASCII 4 chars/token, CJK 1.5, other Unicode 2.5, ×1.05 conservative multiplier
+- Caps: 200 files, 50 MB total, 10 MB per file
+- localStorage persists settings + per-file priorities (by path); content is NOT stored (privacy + size)
+- No API keys required, no AI calls, no upload endpoint
+- Static page — file contents read with FileReader, never leave browser
+- Free, no sign-up
+
+## How it differs from related tools
+
+| Tool | Question it answers |
+|---|---|
+| [freetokencounter.app](https://freetokencounter.app) | "How many tokens does THIS specific text become?" (single input, real-time count) |
+| [freeaicostcalculator.app](https://freeaicostcalculator.app) | "If I run N requests/month at avg M tokens, what's my monthly bill across these models?" (workload pricing) |
+| [freeprompttester.app](https://freeprompttester.app) | "How does the same prompt perform across multiple models in parallel?" (single-shot or chat) |
+| **freefilestoprompt.app** | **"I have N files totaling X tokens. Fit them under Y budget and give me one packed prompt."** (multi-file packing) |
+
+## Pages
+
+- [Home](https://freefilestoprompt.app/) — drag-drop packer
+- [vs gitingest](https://freefilestoprompt.app/vs-gitingest) — comparison with gitingest.com
+- [Repo to prompt](https://freefilestoprompt.app/repo-to-prompt) — head-term landing
+- [Code to Claude context](https://freefilestoprompt.app/code-to-claude-context) — Claude-focused (1M context)
+- [How to paste files to LLM](https://freefilestoprompt.app/how-to-paste-files-to-llm) — how-to / educational
+- [Fit codebase in context window](https://freefilestoprompt.app/fit-codebase-in-context-window) — long-tail dev query
+
+## Privacy model
+
+freefilestoprompt.app is a static page. Files are read via the browser-native FileReader API; their contents never leave the device. There is no upload endpoint, no Freesuite server in the request path, no third-party SDKs. localStorage stores only metadata (priorities by path); file contents are not persisted across sessions. Verify by inspecting the Network tab while dropping files.
+
+## Related Freesuite tools
+
+- [freetokencounter.app](https://freetokencounter.app) — Live token count for any text against 100+ models
+- [freeprompttester.app](https://freeprompttester.app) — Side-by-side prompt comparison + multi-turn chat
+- [freeaicostcalculator.app](https://freeaicostcalculator.app) — Workload-driven monthly cost estimator
+- [freejsonformatter.app](https://freejsonformatter.app) — JSON formatter & validator
+- [freecsv2json.app](https://freecsv2json.app) — Bidirectional CSV ↔ JSON converter
+- [freeregextester.app](https://freeregextester.app) — Live regex tester
+- [freebase64.app](https://freebase64.app) — Base64 encoder/decoder
+
+For the complete text content of all pages, see [llms-full.txt](https://freefilestoprompt.app/llms-full.txt).

@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Files to Prompt — freefilestoprompt.app</title>
+    <meta name="description" content="Drop files in, fit them into your model's context window, get one packed prompt. Free, browser-based. Works for Claude, GPT, Gemini and more.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://freefilestoprompt.app/">
+    <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="manifest" href="/manifest.json">
+
+    <meta property="og:title" content="Free Files to Prompt — freefilestoprompt.app">
+    <meta property="og:description" content="Drop files in, fit them into your model's context window, get one packed prompt. Free, browser-based. Works for Claude, GPT, Gemini and more.">
+    <meta property="og:image" content="https://freefilestoprompt.app/og-image.svg">
+    <meta property="og:url" content="https://freefilestoprompt.app/">
+    <meta property="og:type" content="website">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Free Files to Prompt — freefilestoprompt.app">
+    <meta name="twitter:description" content="Drop files in, fit them into your model's context window, get one packed prompt. Free, browser-based. Works for Claude, GPT, Gemini and more.">
+    <meta name="twitter:image" content="https://freefilestoprompt.app/og-image.svg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Lora:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "freefilestoprompt.app",
+        "description": "Free, browser-based files-to-prompt packer. Drop multiple files, set a target model's context window as the budget, and get a single packed prompt with file delimiters that fits the budget.",
+        "url": "https://freefilestoprompt.app/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            { "@type": "Question", "name": "What is freefilestoprompt.app?", "acceptedAnswer": { "@type": "Answer", "text": "freefilestoprompt.app is a free, browser-based tool that takes multiple files (text, code, markdown, JSON, etc.) and packs them into one LLM prompt that fits your target model's context window. You drag files in, the tool counts tokens per file, you pick a target model, and the auto-fit feature drops lowest-priority files until everything fits the budget. Output is a single concatenated prompt with file delimiters in your choice of format (XML, Markdown, or plain)." } },
+            { "@type": "Question", "name": "Why pack files into a single prompt?", "acceptedAnswer": { "@type": "Answer", "text": "Most LLM tasks involving multiple files (code review, documentation Q&A, repo analysis, multi-doc summarization) work best when you give the model all the context at once rather than splitting across multiple turns. Modern context windows are huge (Claude Opus 4.7 and Gemini 2.5 Pro both handle 1M tokens, Llama 4 Scout up to 10M) so packing many files is now practical. The challenge is fitting them under the cap — that is what freefilestoprompt.app does." } },
+            { "@type": "Question", "name": "How does freefilestoprompt.app count tokens?", "acceptedAnswer": { "@type": "Answer", "text": "freefilestoprompt.app uses a calibrated heuristic: ASCII text averages 4 characters per token, CJK (Chinese, Japanese, Korean) averages 1.5 characters per token, and other Unicode (Arabic, Cyrillic, etc.) averages 2.5 characters per token. The estimator errs slightly on the conservative side so packed prompts reliably fit under the model's context window. For exact per-model token counts before sending, use freetokencounter.app on the packed output." } },
+            { "@type": "Question", "name": "Are my files uploaded anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. freefilestoprompt.app is a static page. Files are read directly in your browser using the FileReader API; their contents never leave your device. There is no upload endpoint, no Freesuite server in the request path, no third-party SDKs, no analytics on file content. You can verify by inspecting the Network tab while dropping files." } },
+            { "@type": "Question", "name": "What output format should I use?", "acceptedAnswer": { "@type": "Answer", "text": "XML format wraps each file in <file path=\"...\">CONTENT</file> tags. This is what Anthropic recommends for Claude and works cleanly for GPT, Gemini, and most other providers. Markdown format uses ### File: path headers with fenced code blocks. Plain format uses === FILE: path === separators with no formatting. XML is the safest default for multi-file LLM workflows; Markdown is useful when you want the LLM to render the output back as Markdown." } },
+            { "@type": "Question", "name": "How does priority and auto-fit work?", "acceptedAnswer": { "@type": "Answer", "text": "Each file gets a priority (high, medium, low) and optional pin/drop flags. When you click Auto-fit, freefilestoprompt.app first removes files marked Drop, then pinned files always stay. Among the rest, it greedily includes files in priority order (highs first, then mediums, then lows) until adding the next file would exceed your budget. Excluded files are visually marked but kept in the list so you can adjust priorities and re-fit." } },
+            { "@type": "Question", "name": "What file types does it support?", "acceptedAnswer": { "@type": "Answer", "text": "Any text-based file: .txt, .md, .js, .ts, .py, .java, .go, .rb, .rs, .c, .cpp, .h, .css, .html, .json, .yaml, .toml, .xml, .csv, .log, source files in any language, plus any extensionless text. Binary files (images, PDFs, archives, executables) are detected and skipped with a warning. Maximum 200 files and 50 MB total combined per session — beyond that the browser starts to slow down." } },
+            { "@type": "Question", "name": "How is this different from gitingest or repomix?", "acceptedAnswer": { "@type": "Answer", "text": "gitingest and repomix are excellent for fetching public GitHub repos and converting them to LLM-ready prompts. freefilestoprompt.app is browser-only, free, no sign-up, no CLI install, and works on any local files (including private code that should never touch a third-party server). Trade-off: you have to drag files in manually rather than pasting a repo URL — which is also the privacy advantage. Live repo ingestion is on the roadmap as a Pro feature." } }
+        ]
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://freefilestoprompt.app/" }
+        ]
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Freesuite",
+        "alternateName": "freesuite.app",
+        "url": "https://freesuite.app/",
+        "description": "Free, browser-based tools for documents, PDFs, images, text, and developer workflows. Every tool runs client-side with no sign-up.",
+        "sameAs": ["https://freesuite.app/"]
+    }
+    </script>
+
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #faf9f6;
+            --surface: #f4f2ee;
+            --border: #e8e4dd;
+            --text-primary: #1a1917;
+            --text-secondary: #6b6760;
+            --text-muted: #9e9b96;
+            --accent: #C49A2A;
+            --accent-hover: #A8831F;
+            --accent-text: #ffffff;
+            --destructive: #c0392b;
+            --success: #27ae60;
+            --warning: #d4892a;
+            --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.04);
+            --font-body: 'Lora', serif;
+            --font-ui: 'DM Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+        html.dark {
+            --bg: #141412;
+            --surface: #1e1c1a;
+            --border: #2e2b27;
+            --text-primary: #f0ede8;
+            --text-secondary: #9e9b96;
+            --text-muted: #6b6760;
+            --accent: #D4A835;
+            --accent-hover: #C49A2A;
+            --accent-text: #ffffff;
+            --success: #2ecc71;
+            --shadow: 0 1px 3px rgba(0,0,0,0.3), 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        html { font-size: 15px; line-height: 1.6; }
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg);
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .header-brand {
+            font-family: var(--font-ui);
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--accent);
+            text-decoration: none;
+        }
+        .header-actions { display: flex; align-items: center; gap: 8px; }
+        .theme-toggle {
+            font-family: var(--font-ui);
+            font-size: 13px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 6px 12px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.15s ease;
+        }
+        .theme-toggle:hover { background: var(--border); }
+
+        /* Buttons */
+        .btn {
+            font-family: var(--font-ui);
+            font-size: 13px;
+            font-weight: 500;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-primary { background: var(--accent); color: var(--accent-text); }
+        .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+        .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); }
+        .btn-secondary:hover:not(:disabled) { background: var(--surface); }
+        .btn-destructive { background: transparent; border: 1px solid var(--destructive); color: var(--destructive); }
+        .btn-destructive:hover:not(:disabled) { background: var(--surface); }
+
+        /* Inputs */
+        .input, .textarea, .select {
+            font-family: var(--font-ui);
+            font-size: 13px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px 12px;
+            color: var(--text-primary);
+            transition: all 0.15s ease;
+            width: 100%;
+        }
+        .input:focus, .textarea:focus, .select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(196,154,42,0.12);
+        }
+        .textarea { font-family: var(--font-mono); font-size: 13px; resize: vertical; line-height: 1.5; min-height: 80px; }
+        .select { cursor: pointer; }
+
+        /* Layout */
+        .main {
+            flex: 1;
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+        }
+        .panel-title {
+            font-family: var(--font-ui);
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .panel-title .panel-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: none;
+            letter-spacing: 0;
+            font-weight: 400;
+        }
+
+        /* Target panel */
+        .target-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        @media (max-width: 600px) { .target-row { grid-template-columns: 1fr; } }
+        .target-input-group { display: flex; flex-direction: column; gap: 4px; }
+        .target-input-group label {
+            font-family: var(--font-ui);
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Budget bar */
+        .budget-meta {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        .budget-meta strong { color: var(--text-primary); font-weight: 600; }
+        .budget-track {
+            background: var(--bg);
+            height: 24px;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid var(--border);
+        }
+        .budget-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+            transition: width 0.2s ease, background 0.2s ease;
+        }
+        .budget-fill.warn { background: linear-gradient(90deg, var(--warning), #b87420); }
+        .budget-fill.over { background: linear-gradient(90deg, var(--destructive), #8e2a1f); }
+        .budget-pct {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 24px;
+            color: var(--text-primary);
+            mix-blend-mode: difference;
+            color: #fff;
+        }
+
+        /* Drop zone */
+        .drop-zone {
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            background: var(--bg);
+        }
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: var(--accent);
+            background: rgba(196,154,42,0.04);
+        }
+        .drop-zone.dragover { border-style: solid; }
+        .drop-zone-title {
+            font-family: var(--font-ui);
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+        .drop-zone-sub {
+            font-family: var(--font-ui);
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .paste-area { margin-top: 12px; }
+
+        /* Files list */
+        .files-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            max-height: 480px;
+            overflow-y: auto;
+        }
+        .file-row {
+            display: grid;
+            grid-template-columns: 24px 1fr 90px 110px 70px;
+            gap: 8px;
+            align-items: center;
+            padding: 8px 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            transition: all 0.15s ease;
+            font-family: var(--font-ui);
+            font-size: 12px;
+        }
+        .file-row.excluded { opacity: 0.5; }
+        .file-row.pinned { border-left: 3px solid var(--accent); padding-left: 9px; }
+        .file-row.dropped { background: rgba(192,57,43,0.05); border-color: rgba(192,57,43,0.2); opacity: 0.5; }
+        .file-icon {
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 14px;
+        }
+        .file-name {
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .file-name .file-size {
+            color: var(--text-muted);
+            margin-left: 6px;
+            font-size: 10px;
+        }
+        .file-tokens {
+            font-family: var(--font-mono);
+            color: var(--text-secondary);
+            text-align: right;
+        }
+        .priority-select {
+            font-family: var(--font-ui);
+            font-size: 11px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            border-radius: 4px;
+            padding: 3px 6px;
+            cursor: pointer;
+        }
+        .file-actions { display: flex; gap: 4px; justify-content: flex-end; }
+        .icon-action {
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            padding: 2px 6px;
+            cursor: pointer;
+            font-family: var(--font-ui);
+            font-size: 12px;
+            color: var(--text-muted);
+            transition: all 0.15s ease;
+        }
+        .icon-action:hover { background: var(--surface); color: var(--text-primary); }
+        .icon-action.active { color: var(--accent); }
+
+        @media (max-width: 600px) {
+            .file-row { grid-template-columns: 24px 1fr 80px; gap: 6px; }
+            .file-row .priority-select, .file-row .file-actions { grid-column: 1 / -1; justify-self: end; }
+        }
+
+        /* Action row */
+        .action-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* Empty state */
+        .empty-state {
+            font-family: var(--font-ui);
+            font-size: 12px;
+            color: var(--text-muted);
+            font-style: italic;
+            text-align: center;
+            padding: 24px;
+        }
+
+        /* Output panel */
+        .output-controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+        .toggle-pill {
+            display: flex;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 2px;
+        }
+        .toggle-pill button {
+            font-family: var(--font-ui);
+            font-size: 11px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.1s ease;
+        }
+        .toggle-pill button.active { background: var(--accent); color: var(--accent-text); }
+        .checkbox-row { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-ui); font-size: 12px; color: var(--text-secondary); cursor: pointer; }
+        input[type="checkbox"] { accent-color: var(--accent); cursor: pointer; }
+
+        .output-preview {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            line-height: 1.5;
+            color: var(--text-primary);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 480px;
+            overflow-y: auto;
+            min-height: 200px;
+        }
+        .output-preview.empty { color: var(--text-muted); font-family: var(--font-ui); font-style: italic; }
+        .output-meta {
+            font-family: var(--font-ui);
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Status bar */
+        .status-bar {
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+            font-family: var(--font-ui);
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Suite badge */
+        .suite-badge {
+            position: fixed;
+            bottom: 40px;
+            right: 16px;
+            font-family: var(--font-ui);
+            font-size: 11px;
+            color: var(--text-muted);
+            text-decoration: none;
+            z-index: 30;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--text-primary);
+            color: var(--bg);
+            font-family: var(--font-ui);
+            font-size: 13px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            opacity: 0;
+            transition: all 0.15s ease;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* Upgrade prompt */
+        .upgrade-prompt {
+            border-top: 1px solid var(--border);
+            padding-top: 16px;
+            margin-top: 8px;
+        }
+        .upgrade-prompt .upgrade-title { font-family: var(--font-ui); font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+        .upgrade-prompt .upgrade-desc { font-family: var(--font-ui); font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+        .upgrade-prompt .upgrade-link { font-family: var(--font-ui); font-size: 12px; color: var(--accent); text-decoration: none; margin-top: 4px; display: inline-block; }
+        .upgrade-prompt .upgrade-link:hover { text-decoration: underline; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        /* SEO */
+        .seo-content {
+            max-width: 760px;
+            margin: 48px auto 0;
+            padding: 64px 24px;
+            font-family: var(--font-body);
+            color: var(--text-primary);
+            border-top: 1px solid var(--border);
+        }
+        .seo-content h1 { font-size: 28px; font-weight: 700; margin-bottom: 24px; line-height: 1.3; }
+        .seo-content h2 { font-size: 20px; font-weight: 600; margin-top: 32px; margin-bottom: 12px; }
+        .seo-content p { color: var(--text-secondary); margin-bottom: 16px; line-height: 1.7; }
+        .seo-content table { width: 100%; border-collapse: collapse; margin: 16px 0; font-family: var(--font-ui); font-size: 13px; }
+        .seo-content th, .seo-content td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+        .seo-content th { font-weight: 600; color: var(--text-primary); }
+        .seo-content td { color: var(--text-secondary); }
+        .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 16px; }
+        .feature-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+        .feature-card h3 { font-family: var(--font-ui); font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
+        .feature-card p { font-family: var(--font-ui); font-size: 12px; color: var(--text-secondary); margin: 0; }
+        .seo-content details { border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 8px; }
+        .seo-content summary { font-family: var(--font-ui); font-weight: 500; cursor: pointer; color: var(--text-primary); }
+        .seo-content details p { margin-top: 12px; margin-bottom: 0; font-family: var(--font-ui); font-size: 13px; }
+        .seo-footer { text-align: center; padding: 32px 24px; font-family: var(--font-ui); font-size: 12px; color: var(--text-muted); }
+        .more-tools { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); text-align: center; }
+        .more-tools-label { font-family: var(--font-ui); font-size: 11px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+        .more-tools-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+        .more-tools-links a { font-family: var(--font-ui); font-size: 12px; color: var(--accent); text-decoration: none; padding: 4px 10px; border: 1px solid var(--border); border-radius: 6px; transition: all 0.15s ease; }
+        .more-tools-links a:hover { background: var(--surface); }
+
+        @media (max-width: 768px) {
+            .main { padding: 16px; gap: 12px; }
+            .suite-badge { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <a href="/" class="header-brand">freefilestoprompt.app</a>
+    <div class="header-actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+            <span class="toggle-icon">☀️</span>
+        </button>
+    </div>
+</header>
+
+<main class="main" id="app">
+
+    <section class="panel">
+        <div class="panel-title">
+            <span>Target & budget</span>
+        </div>
+        <div class="target-row">
+            <div class="target-input-group">
+                <label for="modelSelect">Target model (sets context window)</label>
+                <select id="modelSelect" class="select"></select>
+            </div>
+            <div class="target-input-group">
+                <label for="reserveInput">Reserved output tokens</label>
+                <input id="reserveInput" type="number" class="input" min="0" step="100" value="8000">
+            </div>
+        </div>
+        <div id="customCtxRow" class="target-input-group" style="display:none; margin-bottom:12px;">
+            <label for="customCtxInput">Custom context window (tokens)</label>
+            <input id="customCtxInput" type="number" class="input" min="1000" step="1000" value="200000">
+        </div>
+        <div class="budget-meta">
+            <span><strong id="budgetUsed">0</strong> tokens used</span>
+            <span><strong id="budgetTotal">0</strong> token budget</span>
+        </div>
+        <div class="budget-track">
+            <div class="budget-fill" id="budgetFill" style="width:0%"></div>
+            <div class="budget-pct" id="budgetPct">0%</div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-title">
+            <span>Files</span>
+            <span class="panel-meta" id="filesMeta">No files yet</span>
+        </div>
+        <div class="drop-zone" id="dropZone">
+            <input type="file" id="fileInput" multiple webkitdirectory style="display:none;">
+            <input type="file" id="fileInput2" multiple style="display:none;">
+            <div class="drop-zone-title">Drop files or a folder here</div>
+            <div class="drop-zone-sub">or <a href="#" id="browseLink" style="color:var(--accent);">click to browse files</a> · <a href="#" id="browseFolderLink" style="color:var(--accent);">browse folder</a> · max 200 files / 50 MB total</div>
+        </div>
+        <div class="paste-area">
+            <textarea id="pasteArea" class="textarea" placeholder="…or paste raw text here (treated as a virtual file). Press Tab or click outside to add it."></textarea>
+        </div>
+        <div class="files-list" id="filesList">
+            <div class="empty-state" id="filesEmpty">No files added yet. Drop files above or paste text.</div>
+        </div>
+        <div class="action-row">
+            <button class="btn btn-primary" id="autoFitBtn">Auto-fit to budget</button>
+            <button class="btn btn-secondary" id="sortPriorityBtn">Sort by priority</button>
+            <button class="btn btn-secondary" id="sortSizeBtn">Sort by size</button>
+            <button class="btn btn-secondary" id="sortNameBtn">Sort by name</button>
+            <button class="btn btn-destructive" id="clearAllBtn">Clear all</button>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-title">
+            <span>Output</span>
+            <span class="panel-meta" id="outputMeta">0 tokens · 0 files</span>
+        </div>
+        <div class="output-controls">
+            <span style="font-family:var(--font-ui); font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em;">Format:</span>
+            <div class="toggle-pill">
+                <button class="active" data-format="xml">XML</button>
+                <button data-format="md">Markdown</button>
+                <button data-format="plain">Plain</button>
+            </div>
+            <label class="checkbox-row"><input type="checkbox" id="optLineNumbers"> Line numbers</label>
+            <label class="checkbox-row"><input type="checkbox" id="optTree" checked> Include directory tree</label>
+        </div>
+        <div class="output-preview empty" id="outputPreview">No files added yet — drop files above to generate output.</div>
+        <div class="output-meta">
+            <span id="outputTokens">0 tokens · 0 chars</span>
+            <span id="outputFiles">0 of 0 files included</span>
+        </div>
+        <div class="action-row">
+            <button class="btn btn-primary" id="copyBtn">Copy to clipboard</button>
+            <button class="btn btn-secondary" id="downloadTxtBtn">Download .txt</button>
+            <button class="btn btn-secondary" id="downloadMdBtn">Download .md</button>
+            <button class="btn btn-secondary" id="downloadCsvBtn">Per-file token report (.csv)</button>
+        </div>
+    </section>
+
+    <div class="upgrade-prompt">
+        <div class="upgrade-title">🔒 Git repo ingestion + saved bundles</div>
+        <div class="upgrade-desc">Paste a public GitHub URL, select files, pack into a prompt — same UX as drag-drop but for live repos. Save named bundles for repeated workflows.</div>
+        <a href="https://freesuite.app" class="upgrade-link" target="_blank" rel="noopener">Unlock with freesuite.app · $2.88/mo</a>
+    </div>
+</main>
+
+<footer class="status-bar">
+    <span id="statusLeft">Ready</span>
+    <span>All file processing happens in your browser — nothing uploaded</span>
+</footer>
+
+<a href="https://freesuite.app" class="suite-badge" target="_blank" rel="noopener">by freesuite.app</a>
+<div class="toast" id="toast"></div>
+
+<!-- SEO Content -->
+<div class="seo-content">
+    <h1>Files to Prompt — Pack Multiple Files into One LLM Prompt That Fits the Context Window</h1>
+
+    <p>freefilestoprompt.app is a free, browser-based packer that takes multiple files and turns them into a single LLM prompt that fits your target model's context window. You drag files in (or paste text), the tool counts tokens per file, you pick a target model from a dropdown of 14 popular options (Claude Opus 4.7 with 1M tokens, GPT-5 with 400K, Llama 4 Scout with 10M, plus a custom option), and the auto-fit feature drops lowest-priority files greedily until everything fits the budget. Output is a single concatenated prompt with file delimiters in your choice of format — XML-ish, Markdown, or plain — plus an optional directory tree at the top so the model knows the file layout.</p>
+
+    <p>The whole thing runs client-side. Files are read with the browser's native FileReader API; their contents never leave your device. There is no upload endpoint, no Freesuite server in the request path, no third-party SDKs, no analytics on file content. Verify by inspecting the Network tab while dropping files.</p>
+
+    <h2>How does freefilestoprompt.app work?</h2>
+    <p>Drop files into the drop zone or paste text into the area below it. Each file becomes a row showing its name, size, token count, and priority dropdown (high / medium / low). Pin files that must stay regardless of budget. Click Drop on files you want to exclude. Pick a target model — the budget bar fills as you add files. When you click Auto-fit, freefilestoprompt.app first removes dropped files, then keeps pinned files, then greedily includes the rest in priority order until adding the next file would exceed your budget. Excluded files stay visible in the list but are dimmed; you can adjust priorities and re-fit.</p>
+
+    <h2>Why pack files into a single prompt?</h2>
+    <p>Most LLM tasks involving multiple files — code review, documentation Q&amp;A, repo analysis, multi-doc summarization — work best when you give the model all the context at once rather than splitting across multiple turns. Modern context windows are huge (Claude Opus 4.7 and Gemini 2.5 Pro both handle 1M tokens, Llama 4 Scout up to 10M) so packing many files is now practical. The challenge is fitting them under the cap. freefilestoprompt.app handles the budgeting math, the file delimiter formatting, and the output assembly so you can paste one block into your model and go.</p>
+
+    <h2>Output formats</h2>
+    <p>freefilestoprompt.app supports three output formats. <strong>XML</strong> wraps each file in <code>&lt;file path="..."&gt;CONTENT&lt;/file&gt;</code> tags — this is what Anthropic recommends for Claude and works cleanly for GPT, Gemini, and most other providers. <strong>Markdown</strong> uses <code>### File: path</code> headers with fenced code blocks — useful when you want the LLM to render the output back as Markdown. <strong>Plain</strong> uses <code>=== FILE: path ===</code> separators with no formatting — simplest, but harder for the model to parse multi-file structure.</p>
+
+    <h2>Token counting accuracy</h2>
+    <p>freefilestoprompt.app uses a calibrated heuristic: ASCII text averages 4 characters per token, CJK (Chinese, Japanese, Korean) averages 1.5 characters per token, and other Unicode (Arabic, Cyrillic, etc.) averages 2.5 characters per token. The estimator errs slightly conservative so packed prompts reliably fit under the model's context window. For exact per-model token counts before sending the packed output, use <a href="https://freetokencounter.app">freetokencounter.app</a> on the result.</p>
+
+    <h2>Why use freefilestoprompt.app?</h2>
+    <div class="feature-grid">
+        <div class="feature-card"><h3>100% client-side</h3><p>Files read in browser; nothing uploaded. Safe for proprietary code.</p></div>
+        <div class="feature-card"><h3>14 target models</h3><p>Claude Opus 4.7, GPT-5, Gemini 2.5 Pro, Llama 4 Scout (10M ctx), and more.</p></div>
+        <div class="feature-card"><h3>Priorities + auto-fit</h3><p>Pin must-keep files, drop irrelevant ones, auto-fit fills the budget.</p></div>
+        <div class="feature-card"><h3>Three output formats</h3><p>XML (Anthropic-recommended), Markdown, or plain delimiters.</p></div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+
+    <details>
+        <summary>What is freefilestoprompt.app?</summary>
+        <p>freefilestoprompt.app is a free, browser-based tool that takes multiple files (text, code, markdown, JSON, etc.) and packs them into one LLM prompt that fits your target model's context window. You drag files in, the tool counts tokens per file, you pick a target model, and the auto-fit feature drops lowest-priority files until everything fits the budget. Output is a single concatenated prompt with file delimiters in your choice of format (XML, Markdown, or plain).</p>
+    </details>
+    <details>
+        <summary>Why pack files into a single prompt?</summary>
+        <p>Most LLM tasks involving multiple files (code review, documentation Q&amp;A, repo analysis, multi-doc summarization) work best when you give the model all the context at once rather than splitting across multiple turns. Modern context windows are huge (Claude Opus 4.7 and Gemini 2.5 Pro both handle 1M tokens, Llama 4 Scout up to 10M) so packing many files is now practical. The challenge is fitting them under the cap — that is what freefilestoprompt.app does.</p>
+    </details>
+    <details>
+        <summary>How does freefilestoprompt.app count tokens?</summary>
+        <p>freefilestoprompt.app uses a calibrated heuristic: ASCII text averages 4 characters per token, CJK (Chinese, Japanese, Korean) averages 1.5 characters per token, and other Unicode (Arabic, Cyrillic, etc.) averages 2.5 characters per token. The estimator errs slightly on the conservative side so packed prompts reliably fit under the model's context window. For exact per-model token counts before sending, use freetokencounter.app on the packed output.</p>
+    </details>
+    <details>
+        <summary>Are my files uploaded anywhere?</summary>
+        <p>No. freefilestoprompt.app is a static page. Files are read directly in your browser using the FileReader API; their contents never leave your device. There is no upload endpoint, no Freesuite server in the request path, no third-party SDKs, no analytics on file content. You can verify by inspecting the Network tab while dropping files.</p>
+    </details>
+    <details>
+        <summary>What output format should I use?</summary>
+        <p>XML format wraps each file in &lt;file path="..."&gt;CONTENT&lt;/file&gt; tags. This is what Anthropic recommends for Claude and works cleanly for GPT, Gemini, and most other providers. Markdown format uses ### File: path headers with fenced code blocks. Plain format uses === FILE: path === separators with no formatting. XML is the safest default for multi-file LLM workflows; Markdown is useful when you want the LLM to render the output back as Markdown.</p>
+    </details>
+    <details>
+        <summary>How does priority and auto-fit work?</summary>
+        <p>Each file gets a priority (high, medium, low) and optional pin/drop flags. When you click Auto-fit, freefilestoprompt.app first removes files marked Drop, then pinned files always stay. Among the rest, it greedily includes files in priority order (highs first, then mediums, then lows) until adding the next file would exceed your budget. Excluded files are visually marked but kept in the list so you can adjust priorities and re-fit.</p>
+    </details>
+    <details>
+        <summary>What file types does it support?</summary>
+        <p>Any text-based file: .txt, .md, .js, .ts, .py, .java, .go, .rb, .rs, .c, .cpp, .h, .css, .html, .json, .yaml, .toml, .xml, .csv, .log, source files in any language, plus any extensionless text. Binary files (images, PDFs, archives, executables) are detected and skipped with a warning. Maximum 200 files and 50 MB total combined per session — beyond that the browser starts to slow down.</p>
+    </details>
+    <details>
+        <summary>How is this different from gitingest or repomix?</summary>
+        <p>gitingest and repomix are excellent for fetching public GitHub repos and converting them to LLM-ready prompts. freefilestoprompt.app is browser-only, free, no sign-up, no CLI install, and works on any local files (including private code that should never touch a third-party server). Trade-off: you have to drag files in manually rather than pasting a repo URL — which is also the privacy advantage. Live repo ingestion is on the roadmap as a Pro feature.</p>
+    </details>
+</div>
+
+<footer class="seo-footer">
+    &copy; freefilestoprompt.app
+    <div class="more-tools">
+        <div class="more-tools-label">More free tools from Freesuite</div>
+        <div class="more-tools-links">
+            <a href="https://freetokencounter.app">AI Token Counter</a>
+            <a href="https://freeprompttester.app">AI Prompt Tester</a>
+            <a href="https://freeaicostcalculator.app">AI Cost Calculator</a>
+            <a href="https://freejsonformatter.app">JSON Formatter</a>
+            <a href="https://freecsv2json.app">CSV to JSON</a>
+            <a href="https://freeregextester.app">Regex Tester</a>
+            <a href="https://freebase64.app">Base64</a>
+            <a href="https://freesuite.app">All tools</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+/* ===== Theme ===== */
+(() => {
+    const toggle = document.getElementById('themeToggle');
+    const icon = toggle.querySelector('.toggle-icon');
+    const getTheme = () => localStorage.getItem('suite_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const apply = (t) => { document.documentElement.classList.toggle('dark', t === 'dark'); icon.textContent = t === 'dark' ? '🌙' : '☀️'; localStorage.setItem('suite_theme', t); };
+    apply(getTheme());
+    toggle.addEventListener('click', () => apply(document.documentElement.classList.contains('dark') ? 'light' : 'dark'));
+})();
+
+const showToast = (msg) => {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 3000);
+};
+
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').then(reg => {
+        reg.addEventListener('updatefound', () => {
+            const sw = reg.installing;
+            sw.addEventListener('statechange', () => {
+                if (sw.state === 'installed' && navigator.serviceWorker.controller) {
+                    showToast('Update available — refreshing…');
+                    sw.postMessage('skipWaiting');
+                }
+            });
+        });
+    }).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload());
+}
+
+/* ============================================================
+   TARGET MODELS
+   ============================================================ */
+const TARGET_MODELS = [
+    { id: 'claude-opus-4-7',    label: 'Claude Opus 4.7',     ctx: 1000000 },
+    { id: 'claude-sonnet-4-6',  label: 'Claude Sonnet 4.6',   ctx: 1000000 },
+    { id: 'claude-haiku-4-5',   label: 'Claude Haiku 4.5',    ctx: 200000  },
+    { id: 'gpt-5',              label: 'GPT-5',               ctx: 400000  },
+    { id: 'gpt-5-mini',         label: 'GPT-5 mini',          ctx: 400000  },
+    { id: 'gpt-4-1',            label: 'GPT-4.1',             ctx: 1000000 },
+    { id: 'o4-mini',            label: 'o4-mini',             ctx: 200000  },
+    { id: 'gemini-2-5-pro',     label: 'Gemini 2.5 Pro',      ctx: 1000000 },
+    { id: 'gemini-2-5-flash',   label: 'Gemini 2.5 Flash',    ctx: 1000000 },
+    { id: 'grok-4',             label: 'Grok 4',              ctx: 256000  },
+    { id: 'grok-4-fast',        label: 'Grok 4 Fast',         ctx: 2000000 },
+    { id: 'llama-4-scout',      label: 'Llama 4 Scout 17B',   ctx: 10000000 },
+    { id: 'llama-3-3-70b',      label: 'Llama 3.3 70B',       ctx: 128000  },
+    { id: 'deepseek-v3-1',      label: 'DeepSeek V3.1',       ctx: 128000  },
+    { id: 'mistral-large-2',    label: 'Mistral Large 2',     ctx: 128000  },
+    { id: 'custom',             label: 'Custom…',             ctx: null    },
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const State = {
+    files: [],  // {id, name, path, size, content, tokens, priority, pinned, dropped, included}
+    targetModel: localStorage.getItem('filestoprompt_model') || 'claude-opus-4-7',
+    customCtx: parseInt(localStorage.getItem('filestoprompt_customctx') || '200000'),
+    reserve: parseInt(localStorage.getItem('filestoprompt_reserve') || '8000'),
+    format: localStorage.getItem('filestoprompt_format') || 'xml',
+    options: JSON.parse(localStorage.getItem('filestoprompt_options') || '{"lineNumbers":false,"includeTree":true}'),
+    priorities: JSON.parse(localStorage.getItem('filestoprompt_priorities') || '{}'),
+};
+
+let nextFileId = 1;
+
+const saveSettings = () => {
+    localStorage.setItem('filestoprompt_model', State.targetModel);
+    localStorage.setItem('filestoprompt_customctx', String(State.customCtx));
+    localStorage.setItem('filestoprompt_reserve', String(State.reserve));
+    localStorage.setItem('filestoprompt_format', State.format);
+    localStorage.setItem('filestoprompt_options', JSON.stringify(State.options));
+    localStorage.setItem('filestoprompt_priorities', JSON.stringify(State.priorities));
+};
+
+/* ============================================================
+   TOKEN ESTIMATOR
+   ============================================================ */
+function estimateTokens(text) {
+    if (!text) return 0;
+    let ascii = 0, cjk = 0, other = 0;
+    for (let i = 0; i < text.length; i++) {
+        const c = text.charCodeAt(i);
+        if (c < 128) ascii++;
+        else if ((c >= 0x3000 && c <= 0x9FFF) || (c >= 0xAC00 && c <= 0xD7AF) || (c >= 0xFF00 && c <= 0xFFEF)) cjk++;
+        else other++;
+    }
+    // Conservative: chars-per-token by class
+    const tokens = ascii / 4 + cjk / 1.5 + other / 2.5;
+    return Math.ceil(tokens * 1.05);  // slight over-estimate to err on safe side
+}
+
+function getCtxWindow() {
+    if (State.targetModel === 'custom') return State.customCtx;
+    const m = TARGET_MODELS.find(m => m.id === State.targetModel);
+    return m ? m.ctx : 200000;
+}
+
+function getBudget() {
+    return Math.max(0, getCtxWindow() - State.reserve);
+}
+
+function formatTokens(n) {
+    if (n >= 1_000_000) return (n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 2) + 'M';
+    if (n >= 1_000) return (n / 1_000).toFixed(n >= 10_000 ? 0 : 1) + 'k';
+    return n.toLocaleString();
+}
+
+function formatBytes(b) {
+    if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + ' MB';
+    if (b >= 1024) return (b / 1024).toFixed(1) + ' KB';
+    return b + ' B';
+}
+
+/* ============================================================
+   FILE HANDLING
+   ============================================================ */
+const BINARY_EXT = /\.(png|jpg|jpeg|gif|webp|bmp|ico|svg|pdf|zip|tar|gz|bz2|7z|rar|exe|dll|so|dylib|bin|wasm|woff|woff2|ttf|otf|eot|mp3|mp4|wav|ogg|webm|mov|avi|mkv|class|jar|pyc|o|a)$/i;
+
+function isLikelyBinary(file) {
+    if (BINARY_EXT.test(file.name)) return true;
+    if (file.size > 10 * 1024 * 1024) return true;  // > 10MB cap per file
+    return false;
+}
+
+const MAX_FILES = 200;
+const MAX_TOTAL_BYTES = 50 * 1024 * 1024;  // 50 MB
+
+async function addFiles(fileList, basePath = '') {
+    const skipped = [];
+    let added = 0;
+    let totalBytes = State.files.reduce((s, f) => s + f.size, 0);
+
+    for (const f of fileList) {
+        if (State.files.length + added >= MAX_FILES) {
+            skipped.push(`(reached ${MAX_FILES}-file cap)`);
+            break;
+        }
+        if (totalBytes + f.size > MAX_TOTAL_BYTES) {
+            skipped.push(`${f.name} (would exceed 50 MB total)`);
+            continue;
+        }
+        if (isLikelyBinary(f)) {
+            skipped.push(`${f.name} (binary)`);
+            continue;
+        }
+        try {
+            const text = await f.text();
+            const path = (f.webkitRelativePath || basePath || '') + f.name;
+            const cleanPath = (f.webkitRelativePath && f.webkitRelativePath.length > 0) ? f.webkitRelativePath : (basePath + f.name);
+            const id = 'f-' + (nextFileId++);
+            const tokens = estimateTokens(text);
+            const priority = State.priorities[cleanPath] || 'med';
+            State.files.push({
+                id, name: f.name, path: cleanPath, size: f.size, content: text,
+                tokens, priority, pinned: false, dropped: false, included: true,
+            });
+            totalBytes += f.size;
+            added++;
+        } catch (e) {
+            skipped.push(`${f.name} (read failed)`);
+        }
+    }
+
+    if (skipped.length > 0) {
+        showToast(`Added ${added}, skipped ${skipped.length}: ${skipped.slice(0, 2).join(', ')}${skipped.length > 2 ? '…' : ''}`);
+    } else if (added > 0) {
+        showToast(`Added ${added} file${added === 1 ? '' : 's'}`);
+    }
+    rerender();
+}
+
+function removeFile(id) {
+    State.files = State.files.filter(f => f.id !== id);
+    rerender();
+}
+
+function setPriority(id, p) {
+    const f = State.files.find(x => x.id === id);
+    if (!f) return;
+    f.priority = p;
+    State.priorities[f.path] = p;
+    saveSettings();
+    rerender();
+}
+
+function togglePinned(id) {
+    const f = State.files.find(x => x.id === id);
+    if (!f) return;
+    f.pinned = !f.pinned;
+    if (f.pinned) f.dropped = false;
+    rerender();
+}
+
+function toggleDropped(id) {
+    const f = State.files.find(x => x.id === id);
+    if (!f) return;
+    f.dropped = !f.dropped;
+    if (f.dropped) f.pinned = false;
+    rerender();
+}
+
+/* ============================================================
+   AUTO-FIT
+   ============================================================ */
+function applyAutoFit() {
+    const budget = getBudget();
+    const PRIO = { high: 0, med: 1, low: 2 };
+    // Eligible = not dropped
+    const eligible = State.files.filter(f => !f.dropped);
+    // Always include pinned first
+    const pinned = eligible.filter(f => f.pinned);
+    const rest = eligible.filter(f => !f.pinned).sort((a, b) => {
+        if (PRIO[a.priority] !== PRIO[b.priority]) return PRIO[a.priority] - PRIO[b.priority];
+        return a.tokens - b.tokens;  // smaller first within same priority
+    });
+    let used = pinned.reduce((s, f) => s + f.tokens, 0);
+    pinned.forEach(f => f.included = true);
+    rest.forEach(f => f.included = false);
+    State.files.filter(f => f.dropped).forEach(f => f.included = false);
+    for (const f of rest) {
+        if (used + f.tokens <= budget) {
+            f.included = true;
+            used += f.tokens;
+        }
+    }
+    rerender();
+    const includedCount = State.files.filter(f => f.included).length;
+    const totalCount = State.files.filter(f => !f.dropped).length;
+    showToast(`Auto-fit: ${includedCount} of ${totalCount} files (${formatTokens(used)} / ${formatTokens(budget)} tokens)`);
+}
+
+/* ============================================================
+   OUTPUT BUILDER
+   ============================================================ */
+function buildDirectoryTree(files) {
+    if (files.length === 0) return '';
+    const tree = {};
+    for (const f of files) {
+        const parts = f.path.split('/');
+        let node = tree;
+        for (let i = 0; i < parts.length - 1; i++) {
+            node[parts[i]] = node[parts[i]] || {};
+            node = node[parts[i]];
+        }
+        node[parts[parts.length - 1]] = '__file__';
+    }
+    function render(node, prefix = '') {
+        const lines = [];
+        const keys = Object.keys(node).sort((a, b) => {
+            const aFile = node[a] === '__file__';
+            const bFile = node[b] === '__file__';
+            if (aFile !== bFile) return aFile ? 1 : -1;
+            return a.localeCompare(b);
+        });
+        for (let i = 0; i < keys.length; i++) {
+            const k = keys[i];
+            const isLast = i === keys.length - 1;
+            const isFile = node[k] === '__file__';
+            lines.push(prefix + (isLast ? '└── ' : '├── ') + k);
+            if (!isFile) {
+                lines.push(...render(node[k], prefix + (isLast ? '    ' : '│   ')));
+            }
+        }
+        return lines;
+    }
+    return render(tree).join('\n');
+}
+
+function withLineNumbers(text) {
+    const lines = text.split('\n');
+    const w = String(lines.length).length;
+    return lines.map((l, i) => String(i + 1).padStart(w, ' ') + '  ' + l).join('\n');
+}
+
+function buildOutput() {
+    const included = State.files.filter(f => f.included && !f.dropped);
+    if (included.length === 0) return '';
+    const parts = [];
+
+    if (State.options.includeTree) {
+        const tree = buildDirectoryTree(included);
+        if (tree) {
+            if (State.format === 'xml') {
+                parts.push('<directory_tree>\n' + tree + '\n</directory_tree>\n');
+            } else if (State.format === 'md') {
+                parts.push('## Directory tree\n\n```\n' + tree + '\n```\n');
+            } else {
+                parts.push('=== DIRECTORY TREE ===\n' + tree + '\n');
+            }
+        }
+    }
+
+    for (const f of included) {
+        const content = State.options.lineNumbers ? withLineNumbers(f.content) : f.content;
+        if (State.format === 'xml') {
+            parts.push(`<file path="${f.path.replace(/"/g, '&quot;')}">\n${content}\n</file>`);
+        } else if (State.format === 'md') {
+            const ext = (f.path.split('.').pop() || '').toLowerCase();
+            const lang = /^(js|ts|tsx|jsx|py|rb|go|rs|c|h|cpp|hpp|java|kt|swift|md|yaml|yml|json|toml|html|css|scss|sql|sh|bash|zsh)$/.test(ext) ? ext : '';
+            parts.push(`### File: \`${f.path}\`\n\n\`\`\`${lang}\n${content}\n\`\`\``);
+        } else {
+            parts.push(`=== FILE: ${f.path} ===\n${content}`);
+        }
+    }
+    return parts.join('\n\n');
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function rerender() {
+    renderFilesList();
+    renderBudget();
+    renderOutput();
+}
+
+function renderFilesList() {
+    const list = document.getElementById('filesList');
+    const empty = document.getElementById('filesEmpty');
+    list.innerHTML = '';
+    if (State.files.length === 0) {
+        list.appendChild(empty);
+        document.getElementById('filesMeta').textContent = 'No files yet';
+        return;
+    }
+    document.getElementById('filesMeta').textContent =
+        `${State.files.length} file${State.files.length === 1 ? '' : 's'} · ${formatBytes(State.files.reduce((s,f)=>s+f.size,0))}`;
+    for (const f of State.files) {
+        const row = document.createElement('div');
+        row.className = 'file-row';
+        if (f.pinned) row.classList.add('pinned');
+        if (f.dropped) row.classList.add('dropped');
+        if (!f.included && !f.dropped) row.classList.add('excluded');
+        const overBudget = f.tokens > getBudget();
+        row.innerHTML = `
+            <span class="file-icon">📄</span>
+            <span class="file-name" title="${f.path}">${f.path}<span class="file-size">${formatBytes(f.size)}</span></span>
+            <span class="file-tokens" style="${overBudget ? 'color:var(--destructive);' : ''}">${formatTokens(f.tokens)} tok</span>
+            <select class="priority-select" data-id="${f.id}">
+                <option value="high"${f.priority==='high'?' selected':''}>High</option>
+                <option value="med"${f.priority==='med'?' selected':''}>Medium</option>
+                <option value="low"${f.priority==='low'?' selected':''}>Low</option>
+            </select>
+            <span class="file-actions">
+                <button class="icon-action${f.pinned?' active':''}" data-pin="${f.id}" title="Pin (always include)">📌</button>
+                <button class="icon-action${f.dropped?' active':''}" data-drop="${f.id}" title="Drop (always exclude)">∅</button>
+                <button class="icon-action" data-remove="${f.id}" title="Remove from list">×</button>
+            </span>
+        `;
+        row.querySelector('.priority-select').addEventListener('change', e => setPriority(f.id, e.target.value));
+        row.querySelector('[data-pin]').addEventListener('click', () => togglePinned(f.id));
+        row.querySelector('[data-drop]').addEventListener('click', () => toggleDropped(f.id));
+        row.querySelector('[data-remove]').addEventListener('click', () => removeFile(f.id));
+        list.appendChild(row);
+    }
+}
+
+function renderBudget() {
+    const used = State.files.filter(f => f.included && !f.dropped).reduce((s, f) => s + f.tokens, 0);
+    const budget = getBudget();
+    const pct = budget > 0 ? Math.min(100, Math.round((used / budget) * 100)) : 0;
+    const fill = document.getElementById('budgetFill');
+    fill.style.width = pct + '%';
+    fill.classList.remove('warn', 'over');
+    if (used > budget) fill.classList.add('over');
+    else if (pct > 80) fill.classList.add('warn');
+    document.getElementById('budgetUsed').textContent = formatTokens(used);
+    document.getElementById('budgetTotal').textContent = formatTokens(budget);
+    document.getElementById('budgetPct').textContent = pct + '%';
+    document.getElementById('statusLeft').textContent = used > budget
+        ? `Over budget by ${formatTokens(used - budget)} tokens — auto-fit or drop some files`
+        : `Ready · ${formatTokens(budget - used)} tokens of headroom`;
+}
+
+function renderOutput() {
+    const preview = document.getElementById('outputPreview');
+    const out = buildOutput();
+    if (!out) {
+        preview.classList.add('empty');
+        preview.textContent = 'No files added yet — drop files above to generate output.';
+        document.getElementById('outputTokens').textContent = '0 tokens · 0 chars';
+        document.getElementById('outputFiles').textContent = '0 of 0 files included';
+        document.getElementById('outputMeta').textContent = '0 tokens · 0 files';
+        return;
+    }
+    preview.classList.remove('empty');
+    // Truncate preview at 8000 chars to keep the DOM responsive
+    const PREVIEW_CAP = 8000;
+    if (out.length > PREVIEW_CAP) {
+        preview.textContent = out.slice(0, PREVIEW_CAP) + '\n\n[…preview truncated. Full output is ' + formatBytes(out.length) + '. Click Copy or Download to get the complete prompt.]';
+    } else {
+        preview.textContent = out;
+    }
+    const tokens = estimateTokens(out);
+    const includedCount = State.files.filter(f => f.included && !f.dropped).length;
+    const totalCount = State.files.length;
+    document.getElementById('outputTokens').textContent = `${formatTokens(tokens)} tokens · ${out.length.toLocaleString()} chars`;
+    document.getElementById('outputFiles').textContent = `${includedCount} of ${totalCount} files included`;
+    document.getElementById('outputMeta').textContent = `${formatTokens(tokens)} tokens · ${includedCount} files`;
+}
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+function copyOutput() {
+    const out = buildOutput();
+    if (!out) { showToast('No files to copy.'); return; }
+    navigator.clipboard.writeText(out).then(() => showToast(`Copied ${formatBytes(out.length)}`)).catch(() => showToast('Copy failed.'));
+}
+
+function downloadFile(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function downloadOutput(format) {
+    const out = buildOutput();
+    if (!out) { showToast('No files to download.'); return; }
+    if (format === 'txt') downloadFile(out, 'packed-prompt.txt', 'text/plain');
+    else if (format === 'md') downloadFile(out, 'packed-prompt.md', 'text/markdown');
+    showToast(`Downloaded ${format}`);
+}
+
+function downloadCsv() {
+    if (State.files.length === 0) { showToast('No files.'); return; }
+    const lines = ['path,size_bytes,tokens,priority,pinned,dropped,included'];
+    for (const f of State.files) {
+        lines.push([JSON.stringify(f.path), f.size, f.tokens, f.priority, f.pinned, f.dropped, f.included && !f.dropped].join(','));
+    }
+    downloadFile(lines.join('\n'), 'files-token-report.csv', 'text/csv');
+    showToast('CSV downloaded.');
+}
+
+function clearAll() {
+    if (State.files.length === 0) return;
+    if (!confirm('Remove all files?')) return;
+    State.files = [];
+    rerender();
+}
+
+function sortBy(mode) {
+    const PRIO = { high: 0, med: 1, low: 2 };
+    if (mode === 'priority') {
+        State.files.sort((a, b) => {
+            if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+            if (a.dropped !== b.dropped) return a.dropped ? 1 : -1;
+            if (PRIO[a.priority] !== PRIO[b.priority]) return PRIO[a.priority] - PRIO[b.priority];
+            return b.tokens - a.tokens;
+        });
+    } else if (mode === 'size') {
+        State.files.sort((a, b) => b.size - a.size);
+    } else if (mode === 'name') {
+        State.files.sort((a, b) => a.path.localeCompare(b.path));
+    }
+    rerender();
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+(function init() {
+    // Populate model select
+    const sel = document.getElementById('modelSelect');
+    sel.innerHTML = TARGET_MODELS.map(m => {
+        const ctxLabel = m.ctx ? ` (${formatTokens(m.ctx)} ctx)` : '';
+        return `<option value="${m.id}"${m.id === State.targetModel ? ' selected' : ''}>${m.label}${ctxLabel}</option>`;
+    }).join('');
+    sel.addEventListener('change', e => {
+        State.targetModel = e.target.value;
+        document.getElementById('customCtxRow').style.display = State.targetModel === 'custom' ? '' : 'none';
+        saveSettings();
+        rerender();
+    });
+    if (State.targetModel === 'custom') document.getElementById('customCtxRow').style.display = '';
+
+    document.getElementById('customCtxInput').value = State.customCtx;
+    document.getElementById('customCtxInput').addEventListener('input', e => {
+        State.customCtx = Math.max(1000, parseInt(e.target.value) || 1000);
+        saveSettings();
+        rerender();
+    });
+
+    document.getElementById('reserveInput').value = State.reserve;
+    document.getElementById('reserveInput').addEventListener('input', e => {
+        State.reserve = Math.max(0, parseInt(e.target.value) || 0);
+        saveSettings();
+        rerender();
+    });
+
+    // Drop zone
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileInput2 = document.getElementById('fileInput2');
+    document.getElementById('browseLink').addEventListener('click', e => { e.preventDefault(); fileInput2.click(); });
+    document.getElementById('browseFolderLink').addEventListener('click', e => { e.preventDefault(); fileInput.click(); });
+    fileInput.addEventListener('change', e => addFiles(Array.from(e.target.files)));
+    fileInput2.addEventListener('change', e => addFiles(Array.from(e.target.files)));
+
+    ['dragenter', 'dragover'].forEach(ev => {
+        dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    });
+    ['dragleave', 'drop'].forEach(ev => {
+        dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove('dragover'); });
+    });
+    dropZone.addEventListener('drop', async e => {
+        e.preventDefault();
+        const items = e.dataTransfer.items;
+        const files = [];
+        if (items && items.length && items[0].webkitGetAsEntry) {
+            // Folder/file drop with directory traversal
+            for (const it of items) {
+                const entry = it.webkitGetAsEntry();
+                if (entry) await traverseEntry(entry, '', files);
+            }
+            await addFiles(files);
+        } else {
+            await addFiles(Array.from(e.dataTransfer.files));
+        }
+    });
+
+    async function traverseEntry(entry, prefix, out) {
+        if (entry.isFile) {
+            await new Promise(res => entry.file(f => {
+                // Hack: assign webkitRelativePath-equivalent
+                Object.defineProperty(f, 'webkitRelativePath', { value: prefix + f.name, writable: true });
+                out.push(f);
+                res();
+            }));
+        } else if (entry.isDirectory) {
+            const reader = entry.createReader();
+            const entries = await new Promise(res => reader.readEntries(res));
+            for (const e of entries) await traverseEntry(e, prefix + entry.name + '/', out);
+        }
+    }
+
+    // Paste textarea
+    const paste = document.getElementById('pasteArea');
+    paste.addEventListener('blur', () => {
+        const text = paste.value.trim();
+        if (!text) return;
+        const id = 'f-' + (nextFileId++);
+        const tokens = estimateTokens(text);
+        const name = `pasted-${new Date().toISOString().replace(/[:.]/g,'').slice(0,15)}.txt`;
+        State.files.push({
+            id, name, path: name, size: new Blob([text]).size, content: text,
+            tokens, priority: 'med', pinned: false, dropped: false, included: true,
+        });
+        paste.value = '';
+        showToast('Added pasted text as file');
+        rerender();
+    });
+
+    // Action buttons
+    document.getElementById('autoFitBtn').addEventListener('click', applyAutoFit);
+    document.getElementById('sortPriorityBtn').addEventListener('click', () => sortBy('priority'));
+    document.getElementById('sortSizeBtn').addEventListener('click', () => sortBy('size'));
+    document.getElementById('sortNameBtn').addEventListener('click', () => sortBy('name'));
+    document.getElementById('clearAllBtn').addEventListener('click', clearAll);
+
+    // Format toggle
+    document.querySelectorAll('.toggle-pill button').forEach(b => {
+        if (b.dataset.format === State.format) {
+            document.querySelectorAll('.toggle-pill button').forEach(x => x.classList.remove('active'));
+            b.classList.add('active');
+        }
+        b.addEventListener('click', () => {
+            document.querySelectorAll('.toggle-pill button').forEach(x => x.classList.remove('active'));
+            b.classList.add('active');
+            State.format = b.dataset.format;
+            saveSettings();
+            renderOutput();
+        });
+    });
+
+    // Options
+    const ln = document.getElementById('optLineNumbers');
+    const tr = document.getElementById('optTree');
+    ln.checked = State.options.lineNumbers;
+    tr.checked = State.options.includeTree;
+    ln.addEventListener('change', () => { State.options.lineNumbers = ln.checked; saveSettings(); renderOutput(); });
+    tr.addEventListener('change', () => { State.options.includeTree = tr.checked; saveSettings(); renderOutput(); });
+
+    // Output actions
+    document.getElementById('copyBtn').addEventListener('click', copyOutput);
+    document.getElementById('downloadTxtBtn').addEventListener('click', () => downloadOutput('txt'));
+    document.getElementById('downloadMdBtn').addEventListener('click', () => downloadOutput('md'));
+    document.getElementById('downloadCsvBtn').addEventListener('click', downloadCsv);
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', e => {
+        const mod = e.metaKey || e.ctrlKey;
+        if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'SELECT')) return;
+        if (mod && e.key === 'Enter') { e.preventDefault(); applyAutoFit(); copyOutput(); }
+        else if (mod && (e.key === 'd' || e.key === 'D')) { e.preventDefault(); downloadOutput('txt'); }
+    });
+
+    rerender();
+})();
+</script>
+</body>
+</html>
